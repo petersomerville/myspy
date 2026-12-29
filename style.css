@@ -25,7 +25,8 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 
 /* ---------- Atrium ---------- */
 [data-place="atrium"] :is(#stage, #timer, #panel, #leave) { display: none; }
-#app:not([data-place="atrium"]) #atrium, #app:not([data-place]) #leave { display: none; }
+[data-place="welcome"] :is(#stage, #timer, #leave, #atrium-message) { display: none; }
+#app:not([data-place="atrium"], [data-place="welcome"]) #atrium, #app:not([data-place]) #leave { display: none; }
 #leave { padding: 4px 12px 4px 8px; font: inherit; font-size: 15px; color: #fff; background: #4b3b78; border: 0; border-radius: 12px; }
 
 #atrium { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #1f1639; touch-action: none; cursor: grab; }

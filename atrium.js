@@ -66,10 +66,11 @@ function buildAtrium() {
   view.turn = target.turn = open ? open.angle - 90 : 0;
 }
 
-function showAtrium() {
+// place is "welcome" while signing in, then "atrium" once you can explore
+function showAtrium(place = "atrium") {
   if (!walls.length) buildAtrium();
   entering = false;
-  document.getElementById("app").dataset.place = "atrium";
+  document.getElementById("app").dataset.place = place;
   document.getElementById("title").textContent = "Spy School";
   atrium.classList.remove("fade");
   view.zoom = target.zoom = 0;
@@ -139,7 +140,7 @@ function turnTo(angle) {
 // ---------- Doors ----------
 
 function tryDoor(classroom, element, angle) {
-  if (entering) return;
+  if (entering || !codeName) return; // sign in first!
   if (!classroom.room) {
     say("🔒 " + classroom.name + " is locked. Try another door!");
     playSound("locked");

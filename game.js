@@ -99,11 +99,7 @@ function showCard(lines, buttonText, onNext, canLeave) {
 function enterCombat() {
   $("app").dataset.place = "class";
   $("title").textContent = "Combat";
-  if (codeName) {
-    startClass(); // we've met before
-  } else {
-    showWelcome();
-  }
+  startClass();
 }
 
 function leaveClass() {
@@ -122,10 +118,11 @@ const ROOMS = {
 
 $("leave").addEventListener("click", leaveClass);
 
+// ---------- Signing in to Spy School ----------
+
 function showWelcome() {
-  pose("", "");
-  $("shout").textContent = "Welcome, recruit!";
-  showCard([["What's your first name?"]], "Get my code name", () => {
+  showAtrium("welcome");
+  showCard([["Welcome to Spy School!", "big"], ["What's your first name?"]], "Get my code name", () => {
     const name = input.value.trim() || "Recruit";
     const color = pickRandom(COLORS);
     codeName = color + " " + pickRandom(CREATURES);
@@ -142,11 +139,10 @@ function showWelcome() {
 
 function showCodeName(name) {
   document.activeElement.blur(); // closes the phone keyboard
-  $("shout").textContent = "I am House of Pain!";
   showCard(
     [["Forget the name " + name + ". Your code name is"], [codeName, "big"]],
-    "Start combat class",
-    startClass
+    "Explore the school",
+    () => showAtrium()
   );
 }
 
@@ -165,7 +161,7 @@ function startClass() {
 function showRoundCard() {
   const attacks = ROUNDS[round].attacks;
   pose("", "");
-  $("shout").textContent = "";
+  $("shout").textContent = round === 0 ? "I am House of Pain!" : "";
   $("title").textContent = "Round " + (round + 1);
   const lines = [["Round " + (round + 1), "big"]];
   for (const name of attacks) {
@@ -363,5 +359,5 @@ if (mistake) {
   $("shout").textContent = "Bug found!";
   showCard([[mistake]], "Check again", () => location.reload());
 } else {
-  showAtrium();
+  showWelcome();
 }
