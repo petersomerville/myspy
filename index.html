@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#231942">
+  <title>MySpy</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <header>
+      <strong id="title">MySpy</strong>
+      <span id="lives"></span>
+    </header>
+
+    <!-- The stage: data-house and data-spy choose which pose is showing -->
+    <div id="stage" data-house="" data-spy="">
+      <svg viewBox="0 0 360 320" aria-hidden="true">
+        <rect class="floor" x="-500" y="288" width="1360" height="600"/>
+
+        <g id="house">
+          <path class="limb" d="M205 255V292M285 255V292"/>
+          <path class="shoe" d="M182 300q0-16 26-16v16zM262 300q0-16 26-16v16z"/>
+          <path class="limb" d="M318 185L342 212"/>
+          <circle class="glove" cx="343" cy="214" r="14"/>
+          <rect class="wall" x="170" y="110" width="150" height="150" rx="4"/>
+
+          <g id="roof">
+            <rect class="chimney" x="282" y="48" width="22" height="45"/>
+            <path class="tiles" d="M152 114L245 38L338 114Z"/>
+          </g>
+
+          <g class="face">
+            <rect x="188" y="124" width="36" height="30" rx="3"/>
+            <rect x="266" y="124" width="36" height="30" rx="3"/>
+            <circle cx="201" cy="141" r="7"/>
+            <circle cx="279" cy="141" r="7"/>
+            <path d="M184 116L226 128M306 116L264 128"/>
+          </g>
+
+          <rect class="inside" x="212" y="168" width="66" height="92"/>
+          <g class="target top"><circle cx="245" cy="191" r="18"/><circle cx="245" cy="191" r="8"/></g>
+          <g class="target bottom"><circle cx="245" cy="237" r="18"/><circle cx="245" cy="237" r="8"/></g>
+          <g class="door top"><rect x="212" y="168" width="66" height="45"/><circle cx="222" cy="202" r="4"/></g>
+          <g class="door bottom"><rect x="212" y="215" width="66" height="45"/><circle cx="222" cy="225" r="4"/></g>
+
+          <g class="arm-rest"><path class="limb" d="M170 190L146 212"/><circle class="glove" cx="146" cy="208" r="15"/></g>
+          <g class="arm-punch"><path class="limb" d="M172 180L118 172"/><circle class="glove" cx="112" cy="171" r="27"/></g>
+          <g class="leg-kick"><path class="limb" d="M200 256L125 250"/><path class="shoe" d="M132 276V230q-6-14-20-14q-14 0-14 16v44z"/></g>
+        </g>
+
+        <g id="spy">
+          <path class="spy-legs" d="M46 245L38 294M60 245L70 294"/>
+          <path class="spy-leg-kick" d="M58 246L118 238"/>
+          <path class="coat" d="M36 200q17-12 34 0l8 60H28z"/>
+          <path class="spy-arms" d="M40 208L62 226M66 208L82 216"/>
+          <path class="spy-arm-punch" d="M64 207L120 196"/>
+          <circle class="skin" cx="53" cy="178" r="17"/>
+          <path class="shades" d="M50 172h22v9H50z"/>
+          <path class="hat" d="M26 168h56v-6H70l-4-20H42l-4 20H26z"/>
+          <path class="shield high" d="M80 150q14 8 20 0v36q0 14-10 20q-10-6-10-20z"/>
+          <path class="shield low" d="M80 222q14 8 20 0v36q0 14-10 20q-10-6-10-20z"/>
+        </g>
+
+        <g id="trash">
+          <path d="M22 224h70l-8 74H30z"/>
+          <path d="M42 238l4 48M57 238v48M72 238l-4 48"/>
+          <rect x="16" y="214" width="82" height="12" rx="5"/>
+        </g>
+      </svg>
+      <div id="shout" role="status"></div>
+      <div id="confetti"></div>
+    </div>
+
+    <div id="timer"><div id="timer-bar"></div></div>
+
+    <!-- The bottom of the screen shows either a card or the buttons -->
+    <section id="panel">
+      <form id="card"></form>
+      <div id="buttons" hidden>
+        <button type="button" class="block" data-move="blockPunch">
+          <span class="icon">🛡️</span><span>Block<br>punch</span></button>
+        <button type="button" class="attack" data-move="punch">
+          <span class="icon">👊</span><span>Punch!</span></button>
+        <button type="button" class="block" data-move="blockKick">
+          <span class="icon">🛡️</span><span>Block<br>kick</span></button>
+        <button type="button" class="attack" data-move="kick">
+          <span class="icon">🦵</span><span>Kick!</span></button>
+      </div>
+    </section>
+  </main>
+
+  <script src="settings.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

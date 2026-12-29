@@ -1,2 +1,17 @@
-# myspy
-A spy game
+# MySpy
+
+A phone game about training at Spy School. Get your code name, face House of Pain in combat class, and earn your certification.
+
+Designed and built by an uncle and nephew team.
+
+## How to play
+
+House of Pain attacks, and you tap the move that beats it before time runs out. Three misses and you're out with the trash.
+
+## How it's made
+
+Plain HTML, CSS and JavaScript, with no build step. Open `index.html` in a browser to play.
+
+- `settings.js`: code names, rules, rounds and speeds. **Start here to change the game.**
+- `game.js`: the game engine
+- `index.html` and `style.css`: the drawings, buttons and layout

@@ -1,0 +1,122 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; height: 100%; background: #231942; }
+body {
+  color: #fff;
+  font: 700 18px/1.35 ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  /* Phone fixes: no page scrolling, no double-tap zoom, no text selection */
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh; max-width: 480px; margin: auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+header { display: flex; justify-content: space-between; padding: 10px 16px; font-size: 20px; }
+
+/* ---------- Stage ---------- */
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(#5e548e, #e0b1cb); }
+#stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage svg { overflow: visible; }
+.floor { fill: #7f5539; }
+.limb { stroke: #3d2c2e; stroke-width: 11; stroke-linecap: round; fill: none; }
+.wall { fill: #ffe8c2; stroke: #3d2c2e; stroke-width: 4; }
+.tiles, .chimney { fill: #9d4348; stroke: #3d2c2e; stroke-width: 4; stroke-linejoin: round; }
+.glove { fill: #e63946; stroke: #3d2c2e; stroke-width: 4; }
+.shoe { fill: #ffd60a; stroke: #3d2c2e; stroke-width: 4; stroke-linejoin: round; }
+.face rect { fill: #fff; stroke: #3d2c2e; stroke-width: 4; }
+.face circle { fill: #3d2c2e; }
+.face path { stroke: #3d2c2e; stroke-width: 7; stroke-linecap: round; }
+.inside { fill: #2b1b1d; }
+.door rect { fill: #2a9d8f; stroke: #3d2c2e; stroke-width: 4; }
+.door circle { fill: #ffd60a; }
+.door { transform-box: fill-box; transform-origin: right; transition: transform .1s; }
+.target { fill: #fff; stroke: #ff7b00; stroke-width: 6; visibility: hidden; }
+
+.coat, .hat { fill: #22333b; }
+.spy-legs, .spy-leg-kick { stroke: #111b20; stroke-width: 12; stroke-linecap: round; }
+.spy-arms, .spy-arm-punch { stroke: #3f5a67; stroke-width: 10; stroke-linecap: round; }
+.skin { fill: #d9a577; }
+.shades { fill: #000; }
+.shield { fill: #4cc9f0; stroke: #fff; stroke-width: 4; }
+#trash { fill: #8d99ae; stroke: #3d405b; stroke-width: 4; }
+
+/* ---------- House poses ---------- */
+.arm-punch, .leg-kick, .shield, .spy-arm-punch, .spy-leg-kick, #trash { visibility: hidden; }
+[data-house="housePunch"] .arm-rest { visibility: hidden; }
+[data-house="housePunch"] .arm-punch, [data-house="houseKick"] .leg-kick { visibility: visible; animation: shake .12s infinite; }
+[data-house="topDoor"] .door.top, [data-house="bottomDoor"] .door.bottom { transform: scaleX(.12); }
+[data-house="topDoor"] .target.top, [data-house="bottomDoor"] .target.bottom { visibility: visible; }
+
+/* ---------- Spy poses ---------- */
+#spy { transition: transform .13s ease-out; transform-box: fill-box; transform-origin: center; }
+[data-spy="blockPunch"] #spy, [data-spy="blockKick"] #spy { transform: translateX(-16px); }
+[data-spy="blockPunch"] .shield.high, [data-spy="blockKick"] .shield.low { visibility: visible; }
+[data-spy="punch"] #spy, [data-spy="kick"] #spy { transform: translateX(108px); }
+[data-spy="punch"] .spy-arm-punch, [data-spy="kick"] .spy-leg-kick { visibility: visible; }
+[data-spy="punch"] #house, [data-spy="kick"] #house { animation: shake .1s 4; }
+[data-spy="hit"] #spy { transform: translate(-14px, -70px) rotate(-75deg); }
+
+/* ---------- Endings ---------- */
+[data-spy="trash"] #trash { visibility: visible; }
+[data-spy="trash"] #spy { transform: translate(-36px, -26px) rotate(180deg); }
+#roof { transition: transform .7s cubic-bezier(.2, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
+[data-spy="win"] #roof { transform: translateY(-34px) rotate(14deg); }
+[data-spy="win"] #spy { animation: hop .4s infinite alternate; }
+
+#shout {
+  position: absolute; top: 10px; left: 0; right: 0; padding: 0 12px;
+  text-align: center; font-size: 30px; line-height: 1.1; color: #fff;
+  -webkit-text-stroke: 6px #231942; paint-order: stroke fill;
+}
+#confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall 2.2s linear infinite; }
+
+/* ---------- Timer ---------- */
+#timer { height: 12px; background: #10091f; }
+#timer-bar { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
+
+/* ---------- Bottom panel ---------- */
+#panel { padding: 14px; min-height: 236px; display: grid; }
+#card { display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
+#card p { margin: 0; }
+#card .big { font-size: 30px; line-height: 1.1; color: #ffd60a; }
+#card .certificate { padding: 14px; color: #231942; background: #fff8e1; border: 5px double #b8860b; border-radius: 8px; }
+#card .certificate .big { color: #9d4348; }
+#card input {
+  width: 100%; padding: 12px; font: inherit; font-size: 20px; text-align: center;
+  border: 0; border-radius: 12px; user-select: text; -webkit-user-select: text;
+}
+#card button { padding: 14px; font: inherit; font-size: 22px; color: #231942; background: #ffd60a; border: 0; border-radius: 14px; }
+
+#buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#buttons button {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 96px; font: inherit; font-size: 21px; line-height: 1.1; text-align: left;
+  border: 4px solid; touch-action: manipulation;
+}
+#buttons .icon { font-size: 34px; }
+/* Blocks are blue with a shield shape. Attacks are orange with square corners. */
+#buttons .block { color: #fff; background: #1d4ed8; border-color: #93c5fd; border-radius: 14px 14px 40px 40px; }
+#buttons .attack { color: #2b1300; background: #ff9f1c; border-color: #fff1d6; border-radius: 6px; }
+#buttons button:active { transform: scale(.95); }
+#buttons button.answer { outline: 6px solid #fff; }
+
+button:focus-visible, input:focus-visible { outline: 4px solid #4cc9f0; outline-offset: 2px; }
+
+/* ---------- Small screens ---------- */
+@media (max-height: 600px) {
+  #panel { min-height: 180px; padding: 10px; }
+  #buttons { gap: 10px; }
+  #buttons button { min-height: 76px; }
+}
+
+@keyframes shake { 50% { transform: translateX(-4px); } }
+@keyframes hop { to { transform: translateY(-22px); } }
+@keyframes fall { to { transform: translateY(120vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { *, #stage * { animation: none !important; } }

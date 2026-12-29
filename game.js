@@ -1,0 +1,279 @@
+// MySpy: the game engine.
+// The rules, speeds and words live in settings.js.
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+const card = $("card");
+
+// What each attack and button is called on the instruction cards
+const ATTACK_NAMES = {
+  housePunch: "👊 House punches",
+  houseKick: "🦵 House kicks",
+  topDoor: "🚪 Top door opens",
+  bottomDoor: "🚪 Bottom door opens",
+};
+const BUTTON_NAMES = {
+  blockPunch: "Block punch",
+  blockKick: "Block kick",
+  punch: "Punch",
+  kick: "Kick",
+};
+
+// The game's memory: these variables change while you play
+let codeName = "";
+let round = 0;
+let movesLeft = 0;
+let misses = 0;
+let attack = null; // what the house is doing right now, or null
+let fighting = false;
+let clock = null; // the one timer the game is waiting on
+
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function pose(house, spy) {
+  stage.dataset.house = house;
+  stage.dataset.spy = spy;
+}
+
+function showLives() {
+  const left = Math.max(0, MISSES_ALLOWED - misses);
+  $("lives").textContent = "❤️".repeat(left) + "🖤".repeat(MISSES_ALLOWED - left);
+}
+
+// ---------- Cards ----------
+
+// lines is a list of [text, style]. onNext runs when the button is tapped.
+function showCard(lines, buttonText, onNext) {
+  $("buttons").hidden = true;
+  card.hidden = false;
+  card.replaceChildren();
+  for (const [text, style] of lines) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    p.className = style || "";
+    card.append(p);
+  }
+  const button = document.createElement("button");
+  button.textContent = buttonText;
+  card.append(button);
+  card.onsubmit = (event) => {
+    event.preventDefault();
+    onNext();
+  };
+}
+
+function showWelcome() {
+  pose("", "");
+  $("shout").textContent = "Welcome to Spy School";
+  showCard([["What's your first name?"]], "Get my code name", () => {
+    const name = input.value.trim() || "Recruit";
+    codeName = pickRandom(COLORS) + " " + pickRandom(CREATURES);
+    showCodeName(name);
+  });
+  const input = document.createElement("input");
+  input.maxLength = 20;
+  input.autocomplete = "off";
+  input.setAttribute("aria-label", "Your first name");
+  card.lastChild.before(input);
+}
+
+function showCodeName(name) {
+  document.activeElement.blur(); // closes the phone keyboard
+  $("shout").textContent = "I am House of Pain!";
+  showCard(
+    [["Forget the name " + name + ". Your code name is"], [codeName, "big"]],
+    "Start combat class",
+    startClass
+  );
+}
+
+// ---------- The fight ----------
+
+function startClass() {
+  round = 0;
+  misses = 0;
+  $("confetti").replaceChildren();
+  showLives();
+  showRoundCard();
+}
+
+function showRoundCard() {
+  const attacks = ROUNDS[round].attacks;
+  pose("", "");
+  $("shout").textContent = "";
+  $("title").textContent = "Round " + (round + 1);
+  const lines = [["Round " + (round + 1), "big"]];
+  for (const name of attacks) {
+    lines.push([ATTACK_NAMES[name] + " → " + BUTTON_NAMES[ANSWERS[name]]]);
+  }
+  showCard(lines, "Fight!", startRound);
+}
+
+function startRound() {
+  movesLeft = ROUNDS[round].moves;
+  fighting = true;
+  card.hidden = true;
+  $("buttons").hidden = false;
+  waitForAttack();
+}
+
+// A short random pause, so players can't guess when it's coming
+function waitForAttack() {
+  attack = null;
+  pose("", "");
+  $("shout").textContent = "";
+  clearHint();
+  clock = setTimeout(houseAttacks, 500 + Math.random() * 700);
+}
+
+function houseAttacks() {
+  const seconds = ROUNDS[round].seconds;
+  attack = pickRandom(ROUNDS[round].attacks);
+  pose(attack, "");
+  $("timer-bar").animate(
+    [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
+    seconds * 1000
+  );
+  clock = setTimeout(() => miss("Too slow!"), seconds * 1000);
+}
+
+function playerTaps(move) {
+  if (attack === null) return; // nothing to react to yet
+  if (move === ANSWERS[attack]) {
+    hit(move);
+  } else {
+    miss("Wrong move!");
+  }
+}
+
+function hit(move) {
+  pose(attack, move);
+  $("shout").textContent = move.startsWith("block") ? "Blocked!" : "POW!";
+  movesLeft = movesLeft - 1;
+  finishMove(600);
+}
+
+function miss(message) {
+  misses = misses + 1;
+  movesLeft = movesLeft - 1;
+  showLives();
+  $("shout").textContent = message;
+  // Show which button was the right one
+  document.querySelector(`[data-move="${ANSWERS[attack]}"]`).classList.add("answer");
+  pose(attack, "hit");
+  finishMove(1100);
+}
+
+function finishMove(pause) {
+  clearTimeout(clock);
+  attack = null;
+  $("timer-bar").getAnimations().forEach((a) => a.cancel());
+  clock = setTimeout(whatNext, pause);
+}
+
+function whatNext() {
+  if (misses >= MISSES_ALLOWED) {
+    fail();
+  } else if (movesLeft > 0) {
+    waitForAttack();
+  } else if (round + 1 < ROUNDS.length) {
+    stopFighting();
+    round = round + 1;
+    showRoundCard();
+  } else {
+    pass();
+  }
+}
+
+function clearHint() {
+  document.querySelectorAll(".answer").forEach((b) => b.classList.remove("answer"));
+}
+
+function stopFighting() {
+  fighting = false;
+  clearHint();
+}
+
+// ---------- Endings ----------
+
+function pass() {
+  stopFighting();
+  pose("", "win");
+  $("title").textContent = "Class passed";
+  $("shout").textContent = PASS_LINE;
+  for (let i = 0; i < 40; i++) {
+    const bit = document.createElement("i");
+    bit.style.left = Math.random() * 100 + "%";
+    bit.style.background = pickRandom(["#ffd60a", "#e63946", "#4cc9f0", "#fff"]);
+    bit.style.animationDelay = Math.random() * 2 + "s";
+    $("confetti").append(bit);
+  }
+  showCard([["", "certificate"]], "Train again", startClass);
+  const lines = [["Spy School certifies"], [codeName, "big"], ["in Hand-to-Hand Combat"]];
+  for (const [text, style] of lines) {
+    const p = document.createElement("div");
+    p.textContent = text;
+    p.className = style || "";
+    card.firstChild.append(p);
+  }
+}
+
+function fail() {
+  stopFighting();
+  pose("", "trash");
+  $("title").textContent = "Class failed";
+  $("shout").textContent = FAIL_LINE;
+  showCard([["Shake it off, " + codeName + "!"]], "Try again", startClass);
+}
+
+// ---------- Taps ----------
+
+document.querySelectorAll("#buttons button").forEach((button) => {
+  const tap = () => playerTaps(button.dataset.move);
+  button.addEventListener("pointerdown", tap); // faster than waiting for a click
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0) tap(); // keyboard players
+  });
+});
+
+// If the player switches apps mid-fight, pause instead of counting misses
+document.addEventListener("visibilitychange", () => {
+  if (!fighting) return;
+  if (document.hidden) {
+    finishMove(0);
+    clearTimeout(clock);
+  } else {
+    whatNext();
+  }
+});
+
+// ---------- Check settings.js for mistakes before starting ----------
+
+function findMistake() {
+  if (typeof FAIL_LINE === "undefined") {
+    return "The game can't read settings.js. Look for a missing comma, quote or bracket near your last change.";
+  }
+  if (!COLORS.length || !CREATURES.length) return "COLORS and CREATURES each need at least one word.";
+  if (!ROUNDS.length) return "ROUNDS needs at least one round.";
+  for (const [i, r] of ROUNDS.entries()) {
+    const where = "Round " + (i + 1) + ": ";
+    if (!(r.moves > 0) || !(r.seconds > 0)) return where + "moves and seconds must be numbers bigger than 0.";
+    if (!Array.isArray(r.attacks) || !r.attacks.length) return where + "it needs a list of attacks.";
+    for (const name of r.attacks) {
+      if (!ATTACK_NAMES[name]) return where + `House of Pain doesn't know the attack "${name}".`;
+      if (!ANSWERS[name]) return where + `ANSWERS needs a line for ${name}.`;
+      if (!BUTTON_NAMES[ANSWERS[name]]) return `ANSWERS: there is no button called "${ANSWERS[name]}".`;
+    }
+  }
+  return null;
+}
+
+const mistake = findMistake();
+if (mistake) {
+  $("shout").textContent = "Bug found!";
+  showCard([[mistake]], "Check again", () => location.reload());
+} else {
+  showWelcome();
+}
