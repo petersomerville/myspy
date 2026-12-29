@@ -45,6 +45,8 @@ const ANSWERS = {
 
 const ROUNDS = [
   { moves: 5, seconds: 2, attacks: ["housePunch", "houseKick"] },
+  { moves: 7, seconds: 1.5, attacks: ["topDoor", "bottomDoor"] },
+  { moves: 10, seconds: 1, attacks: ["housePunch", "houseKick", "topDoor", "bottomDoor"] },
   // YOUR TURN: add Round 2 (doors only) and Round 3 (everything!)
 ];
 
