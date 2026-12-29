@@ -71,6 +71,7 @@ function showAtrium(place = "atrium") {
   if (!walls.length) buildAtrium();
   entering = false;
   document.getElementById("app").dataset.place = place;
+  document.getElementById("app").classList.remove("picking");
   document.getElementById("title").textContent = "Spy School";
   atrium.classList.remove("fade");
   view.zoom = target.zoom = 0;

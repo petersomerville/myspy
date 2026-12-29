@@ -15,5 +15,6 @@ Plain HTML, CSS and JavaScript, with no build step. Open `index.html` in a brows
 - `settings.js`: code names, rules, rounds and speeds. **Start here to change the game.**
 - `game.js`: the game engine
 - `atrium.js`: the round 3D room with the classroom doors
+- `disguises.js`: the Disguises class and how faces are drawn
 - `sounds.js`: the sound effects
 - `index.html` and `style.css`: the drawings, buttons and layout

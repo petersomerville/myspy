@@ -96,7 +96,15 @@ function showCard(lines, buttonText, onNext, canLeave) {
 
 // ---------- Going in and out of classrooms ----------
 
+// The shout, confetti and scroll are shared, so each classroom borrows them
+function useScene(id) {
+  $(id).append($("shout"), $("confetti"), $("scroll"));
+  $("shout").textContent = "";
+  clearCelebration();
+}
+
 function enterCombat() {
+  useScene("stage");
   $("app").dataset.place = "class";
   $("title").textContent = "Combat";
   startClass();
@@ -107,6 +115,7 @@ function leaveClass() {
   $("timer-bar").getAnimations().forEach((a) => a.cancel());
   attack = null;
   stopFighting();
+  showTeacher(""); // puts the disguises board away
   $("lives").replaceChildren();
   showAtrium();
 }
@@ -114,6 +123,7 @@ function leaveClass() {
 // Each room name used in CLASSROOMS, and what happens when you walk in
 const ROOMS = {
   combat: enterCombat,
+  disguises: () => enterDisguises(), // see disguises.js
 };
 
 $("leave").addEventListener("click", leaveClass);
@@ -126,7 +136,7 @@ function showWelcome() {
     const name = input.value.trim() || "Recruit";
     const color = pickRandom(COLORS);
     codeName = color + " " + pickRandom(CREATURES);
-    stage.style.setProperty("--outfit", paintFor(color));
+    $("app").style.setProperty("--outfit", paintFor(color));
     showCodeName(name);
   });
   const input = document.createElement("input");
@@ -151,9 +161,7 @@ function showCodeName(name) {
 function startClass() {
   round = 0;
   misses = 0;
-  clearTimeout(clock);
-  $("scroll").hidden = true;
-  $("confetti").replaceChildren();
+  clearCelebration();
   showLives();
   showRoundCard();
 }
@@ -266,6 +274,12 @@ function pass() {
   pose("", "win");
   $("title").textContent = "Class passed";
   $("shout").textContent = PASS_LINE;
+  celebrate(CLASS_NAME, "House of Pain", "🏠");
+  showCard([["You passed!", "big"]], "Train again", startClass, true);
+}
+
+// Fanfare and confetti, then the scroll unrolls. Every classroom can use this.
+function celebrate(className, teacher, seal) {
   playSound("finish");
   for (let i = 0; i < 40; i++) {
     const bit = document.createElement("i");
@@ -274,14 +288,17 @@ function pass() {
     bit.style.animationDelay = Math.random() * 2 + "s";
     $("confetti").append(bit);
   }
-  showCard([["You passed!", "big"]], "Train again", startClass, true);
-  clock = setTimeout(showScroll, 1800); // enjoy the flying roof first
+  $("scroll-name").textContent = codeName;
+  $("scroll-class").textContent = className;
+  $("scroll-teacher").textContent = teacher;
+  $("scroll-seal").textContent = seal;
+  clock = setTimeout(() => { $("scroll").hidden = false; }, 1800);
 }
 
-function showScroll() {
-  $("scroll-name").textContent = codeName;
-  $("scroll-class").textContent = CLASS_NAME;
-  $("scroll").hidden = false;
+function clearCelebration() {
+  clearTimeout(clock);
+  $("scroll").hidden = true;
+  $("confetti").replaceChildren();
 }
 
 function fail() {
@@ -351,13 +368,24 @@ function findMistake() {
       if (!BUTTON_NAMES[ANSWERS[name]]) return `ANSWERS: there is no button called "${ANSWERS[name]}".`;
     }
   }
+  for (const level of DISGUISE_LEVELS) {
+    const where = "Disguises, " + level.name + ": ";
+    if (!(level.suspects > 0) || !(level.seconds > 0)) return where + "suspects and seconds must be bigger than 0.";
+    if (!(level.people >= 2 && level.people <= 9)) return where + "people must be from 2 to 9.";
+    if (!(level.different >= 1 && level.different <= 4)) return where + "different must be from 1 to 4.";
+    const wrong = level.disguise.find((item) => !DISGUISES[item]);
+    if (wrong) return where + `there is no disguise called "${wrong}".`;
+  }
   return null;
 }
 
-const mistake = findMistake();
-if (mistake) {
-  $("shout").textContent = "Bug found!";
-  showCard([[mistake]], "Check again", () => location.reload());
-} else {
-  showWelcome();
+// index.html calls this once every file has loaded
+function start() {
+  const mistake = findMistake();
+  if (mistake) {
+    $("shout").textContent = "Bug found!";
+    showCard([[mistake]], "Check again", () => location.reload());
+  } else {
+    showWelcome();
+  }
 }

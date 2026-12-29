@@ -11,7 +11,7 @@
 
 const CLASSROOMS = [
   { name: "Hand-to-Hand Combat", room: "combat" },
-  { name: "Disguises" },
+  { name: "Disguises", room: "disguises" },
   { name: "Code Breaking" },
   { name: "Laser Dodging" },
   { name: "Gadgets" },
@@ -113,3 +113,26 @@ const KEYS = {
 
 const PASS_LINE = "Raise the roof!";
 const FAIL_LINE = "Time to take out the trash.";
+
+
+// ============================================================
+//  DISGUISES CLASS
+// ============================================================
+
+// PLACEHOLDERS: the lead designer should make these better!
+const DISGUISE_TEACHER = "House of Disguise";
+const DISGUISE_PASS_LINE = "Nothing gets past you!";
+const DISGUISE_FAIL_LINE = "Now you see me, now you don't!";
+
+// suspects  = how many suspects to find in this level
+// people    = how many faces are in the lineup (2 to 9)
+// seconds   = how long you get to study the suspect
+// different = how many features the other people have that don't
+//             match the suspect (4 is easy, 1 is very sneaky)
+// disguise  = what the suspect can change: "hat", "glasses", "facialHair"
+
+const DISGUISE_LEVELS = [
+  { name: "Easy", suspects: 3, people: 4, seconds: 5, different: 3, disguise: ["hat"] },
+  { name: "Medium", suspects: 3, people: 6, seconds: 4, different: 2, disguise: ["hat", "glasses"] },
+  { name: "Hard", suspects: 3, people: 9, seconds: 3, different: 1, disguise: ["hat", "glasses", "facialHair"] },
+];

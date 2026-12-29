@@ -101,7 +101,7 @@
             <path class="sleeve" d="M28 280L8 190M122 280L142 190"/>
             <circle class="skin" cx="7" cy="182" r="12"/><circle class="skin" cx="143" cy="182" r="12"/>
           </g>
-          <g class="spy-body">
+          <g class="spy-body" id="spy-body">
             <g class="left-guard"><path class="sleeve" d="M22 300L10 254"/><circle class="skin" cx="10" cy="246" r="12"/></g>
             <g class="right-guard"><path class="sleeve" d="M128 300L142 254"/><circle class="skin" cx="142" cy="246" r="12"/></g>
             <path class="coat" d="M8 440V316Q12 268 52 260H98Q138 268 142 316V440Z"/>
@@ -133,13 +133,54 @@
           <div>has mastered</div>
           <div id="scroll-class"></div>
           <div class="signed">
-            <span><i>House of Pain</i><small>Instructor</small></span>
-            <b class="seal">🏠</b>
+            <span><i id="scroll-teacher"></i><small>Instructor</small></span>
+            <b class="seal" id="scroll-seal"></b>
           </div>
         </div>
         <div class="roller"></div>
       </div>
     </div>
+
+    <!-- The disguises classroom: the teacher, and the board where faces appear -->
+    <section id="studio">
+      <svg id="teacher" viewBox="0 -30 360 350" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <symbol id="chameleon" viewBox="0 0 60 42">
+            <path d="M18 25Q3 24 4 33Q7 40 13 36Q15 31 10 31" fill="none" stroke="#2f9e44" stroke-width="4" stroke-linecap="round"/>
+            <path d="M26 29l-3 9M42 28l3 9" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/>
+            <path d="M13 24Q18 7 34 9Q40 2 47 8Q58 14 57 21Q54 28 44 28Q28 35 13 24Z" fill="#40c057" stroke="#1b6e2e" stroke-width="2"/>
+            <path d="M24 14l-3 13M31 11l-2 18M38 10l-1 18" stroke="#b2f2bb" stroke-width="2.5"/>
+            <circle cx="47" cy="16" r="5" fill="#ffe066" stroke="#1b6e2e" stroke-width="1.5"/><circle cx="48.5" cy="16" r="2"/>
+          </symbol>
+        </defs>
+        <rect class="floor" x="-500" y="246" width="1360" height="600"/>
+        <path class="floor-lines" d="M170 246L20 330M200 246L150 330M230 246L280 330M260 246L410 330M130 246L-140 330M300 246L570 330"/>
+        <g id="teacher-house">
+          <ellipse class="shadow" cx="215" cy="280" rx="96" ry="9"/>
+          <path class="limb" d="M172 232V268M258 232V268"/>
+          <path class="shoe" d="M154 282q0-20 18-20q18 0 18 20zM240 282q0-20 18-20q18 0 18 20z"/>
+          <path class="limb" d="M125 172L102 200M305 172L328 200"/>
+          <circle class="glove" cx="101" cy="202" r="13"/><circle class="glove" cx="329" cy="202" r="13"/>
+          <rect class="wall" x="125" y="90" width="180" height="146" rx="4"/>
+          <path class="tiles" d="M103 94L215 12L327 94Z"/>
+          <g class="face">
+            <rect x="150" y="102" width="40" height="32" rx="14"/><rect x="240" y="102" width="40" height="32" rx="14"/>
+            <circle class="eye-left" cx="170" cy="118" r="7"/><circle class="eye-right" cx="260" cy="118" r="7"/>
+          </g>
+          <g class="door"><rect x="184" y="150" width="62" height="84"/><circle cx="194" cy="194" r="4"/></g>
+          <g class="lizards">
+            <use href="#chameleon" width="54" height="38" x="127" y="146"/><use href="#chameleon" width="54" height="38" x="127" y="190" transform="translate(308) scale(-1 1)"/>
+            <use href="#chameleon" width="54" height="38" x="249" y="144" transform="translate(552) scale(-1 1)"/><use href="#chameleon" width="54" height="38" x="249" y="192"/><use href="#chameleon" width="54" height="38" x="188" y="46"/>
+          </g>
+        </g>
+        <use href="#spy-body"/>
+      </svg>
+      <div id="board" hidden>
+        <div id="caption" role="status"></div>
+        <div id="study-timer"><div id="study-bar"></div></div>
+        <div id="faces"></div>
+      </div>
+    </section>
 
     <div id="timer"><div id="timer-bar"></div></div>
 
@@ -163,5 +204,7 @@
   <script src="sounds.js"></script>
   <script src="atrium.js"></script>
   <script src="game.js"></script>
+  <script src="disguises.js"></script>
+  <script>start();</script>
 </body>
 </html>

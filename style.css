@@ -118,9 +118,9 @@ button.wall3d { cursor: pointer; }
 .target { fill: #fff; stroke: #ff7b00; stroke-width: 6; visibility: hidden; }
 
 /* --outfit is set by game.js to match the code name */
-#stage { --outfit: #22333b; --sleeves: #3f5a67; --pants: #111b20; }
+#app { --outfit: #22333b; --sleeves: #3f5a67; --pants: #111b20; }
 @supports (color: color-mix(in srgb, red, blue)) {
-  #stage {
+  #app {
     --sleeves: color-mix(in srgb, var(--outfit) 65%, #8a8a8a);
     --pants: color-mix(in srgb, var(--outfit) 45%, black);
   }
@@ -208,6 +208,32 @@ button.wall3d { cursor: pointer; }
   background: #c1121f; border: 5px dotted #7d0a14; border-radius: 50%; transform: rotate(-12deg);
 }
 
+/* ---------- Disguises class ---------- */
+#app:not([data-place="disguises"]) #studio, [data-place="disguises"] :is(#stage, #timer), #app.picking #panel { display: none; }
+#studio { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(#2d6a6a, #a8d5ba); }
+#teacher { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#teacher .tiles { fill: #5b3f8c; }
+#teacher .glove { fill: #40c057; }
+#teacher .door rect { fill: #8a4fb0; }
+#teacher-house { transition: opacity 1.2s; }
+/* Like a real chameleon, its eyes look in different directions */
+.eye-left { animation: look-a 3s infinite alternate ease-in-out; }
+.eye-right { animation: look-b 2.3s infinite alternate ease-in-out; }
+#studio.blend #teacher-house { opacity: .13; }
+#studio.party .lizards { animation: rainbow 1.5s linear infinite; }
+
+#board { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #1b2f3a; }
+#caption { min-height: 50px; display: grid; place-items: center; text-align: center; font-size: 20px; line-height: 1.2; }
+#study-timer { height: 12px; background: #0c171d; border-radius: 6px; overflow: hidden; }
+#study-bar { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
+#faces { flex: 1; min-height: 0; display: grid; gap: 8px; grid-auto-rows: minmax(0, 1fr); }
+.person { position: relative; min-height: 0; padding: 4px; font: inherit; background: #d8e2dc; border: 5px solid #90a4ae; border-radius: 12px; }
+.person svg { display: block; width: 100%; height: 100%; }
+.person kbd { position: absolute; left: 4px; top: 4px; margin: 0; min-width: 28px; font-size: 14px; }
+.person.right { border-color: #2ecc71; background: #c9f7d9; }
+.person.wrong { border-color: #e63946; background: #f9cdd1; }
+.person.faded { opacity: .35; }
+
 /* ---------- Timer ---------- */
 #timer { height: 12px; background: #10091f; }
 #timer-bar { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
@@ -265,6 +291,9 @@ kbd { display: none; }
 @keyframes shake { 50% { transform: translateX(-4px); } }
 @keyframes fly-at-us { from { transform: scale(.3); } }
 @keyframes unroll { from { height: 0; padding-block: 0; } }
+@keyframes look-a { from { transform: translate(-8px, 4px); } to { transform: translate(8px, -5px); } }
+@keyframes look-b { from { transform: translate(7px, -5px); } to { transform: translate(-8px, 5px); } }
+@keyframes rainbow { to { filter: hue-rotate(360deg); } }
 @keyframes hop { to { transform: translateY(-14px); } }
 @keyframes fall { to { transform: translateY(120vh) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { *, #stage * { animation: none !important; } }

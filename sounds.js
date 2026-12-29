@@ -76,6 +76,11 @@ const SOUNDS = {
     crash(4000, 0.04, 0.3);
     note("sawtooth", 180, 420, 0.5, 0.08, 0.1);
   },
+  // You spot the suspect: two happy notes
+  found() {
+    note("triangle", 660, 660, 0.15, 0.3);
+    note("triangle", 990, 990, 0.35, 0.3, 0.12);
+  },
   // The roof comes off: whoosh, BOOM, fanfare!
   finish() {
     note("sine", 150, 900, 0.35, 0.3);
