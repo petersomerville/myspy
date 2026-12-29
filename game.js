@@ -39,7 +39,14 @@ function pose(house, spy) {
 
 function showLives() {
   const left = Math.max(0, MISSES_ALLOWED - misses);
-  $("lives").textContent = "❤️".repeat(left) + "🖤".repeat(MISSES_ALLOWED - left);
+  $("lives").replaceChildren();
+  $("lives").setAttribute("aria-label", left + " chances left");
+  for (let i = 0; i < MISSES_ALLOWED; i++) {
+    const glass = document.createElement("span");
+    glass.textContent = "🍸";
+    if (i >= left) glass.className = "used"; // faded, see style.css
+    $("lives").append(glass);
+  }
 }
 
 // Turns a color word into paint: "Midnight Blue" becomes "midnightblue",
