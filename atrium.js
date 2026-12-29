@@ -42,11 +42,9 @@ function buildAtrium() {
 
     if (classroom) {
       element.type = "button";
-      element.classList.add(classroom.room ? "open" : "locked");
       element.innerHTML =
         '<span class="lamp"></span><span class="sign"></span><span class="door3d"><span class="handle"></span></span>';
       element.querySelector(".sign").textContent = classroom.name.replaceAll("-", "\u2011"); // don't split at hyphens
-      element.setAttribute("aria-label", classroom.name + (classroom.room ? "" : ", locked"));
       element.addEventListener("click", () => {
         if (!dragged) tryDoor(classroom, element, angle);
       });
@@ -66,6 +64,25 @@ function buildAtrium() {
   view.turn = target.turn = open ? open.angle - 90 : 0;
 }
 
+// A door opens if its room is built and you've passed the class it needs
+function isOpen(classroom) {
+  return Boolean(classroom.room) && (!classroom.needs || earned.has(classroom.needs));
+}
+
+// Sets every door to open or locked. Returns the name of a door that just opened.
+function updateDoors() {
+  let justOpened = null;
+  for (const { element, classroom } of walls) {
+    if (!classroom) continue;
+    const open = isOpen(classroom);
+    if (open && element.classList.contains("locked")) justOpened = classroom.name;
+    element.classList.toggle("open", open);
+    element.classList.toggle("locked", !open);
+    element.setAttribute("aria-label", classroom.name + (open ? "" : ", locked"));
+  }
+  return justOpened;
+}
+
 // place is "welcome" while signing in, then "atrium" once you can explore
 function showAtrium(place = "atrium") {
   if (!walls.length) buildAtrium();
@@ -75,7 +92,10 @@ function showAtrium(place = "atrium") {
   document.getElementById("title").textContent = "Spy School";
   atrium.classList.remove("fade");
   view.zoom = target.zoom = 0;
-  say("Drag to look around. Find a door that opens!");
+  const justOpened = updateDoors();
+  say(justOpened
+    ? "🔓 You unlocked " + justOpened + "! Go and find the door."
+    : "Drag to look around. Find a door that opens!");
   draw();
 }
 
@@ -142,8 +162,10 @@ function turnTo(angle) {
 
 function tryDoor(classroom, element, angle) {
   if (entering || !codeName) return; // sign in first!
-  if (!classroom.room) {
-    say("🔒 " + classroom.name + " is locked. Try another door!");
+  if (!isOpen(classroom)) {
+    const needed = classroom.room && CLASSROOMS.find((c) => c.room === classroom.needs);
+    say("🔒 " + classroom.name + " is locked. " +
+      (needed ? "Earn your " + needed.name + " certificate first!" : "Try another door!"));
     playSound("locked");
     element.querySelector(".door3d").animate(
       [{ translate: "0" }, { translate: "-3px" }, { translate: "3px" }, { translate: "0" }],

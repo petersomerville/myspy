@@ -270,7 +270,7 @@ function passDisguises() {
   showTeacher("party");
   $("title").textContent = "Class passed";
   $("shout").textContent = DISGUISE_PASS_LINE;
-  celebrate("Disguises", DISGUISE_TEACHER, "🦎");
+  celebrate("disguises", "Disguises", DISGUISE_TEACHER, "🦎");
   showCard([["You passed!", "big"]], "Train again", startDisguises, true);
 }
 

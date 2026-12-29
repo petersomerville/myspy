@@ -21,6 +21,7 @@ const BUTTON_NAMES = {
 
 // The game's memory: these variables change while you play
 let codeName = "";
+const earned = new Set(); // the rooms you have a certificate for
 let round = 0;
 let movesLeft = 0;
 let misses = 0;
@@ -274,12 +275,13 @@ function pass() {
   pose("", "win");
   $("title").textContent = "Class passed";
   $("shout").textContent = PASS_LINE;
-  celebrate(CLASS_NAME, "House of Pain", "🏠");
+  celebrate("combat", CLASS_NAME, "House of Pain", "🏠");
   showCard([["You passed!", "big"]], "Train again", startClass, true);
 }
 
 // Fanfare and confetti, then the scroll unrolls. Every classroom can use this.
-function celebrate(className, teacher, seal) {
+function celebrate(room, className, teacher, seal) {
+  earned.add(room);
   playSound("finish");
   for (let i = 0; i < 40; i++) {
     const bit = document.createElement("i");
@@ -356,6 +358,7 @@ function findMistake() {
   for (const c of CLASSROOMS) {
     if (!c.name) return "Every classroom needs a name.";
     if (c.room && !ROOMS[c.room]) return `${c.name}: there is no room called "${c.room}" yet.`;
+    if (c.needs && !CLASSROOMS.some((d) => d !== c && d.room === c.needs)) return `${c.name} needs "${c.needs}", but no other door has that room.`;
   }
   if (!ROUNDS.length) return "ROUNDS needs at least one round.";
   for (const [i, r] of ROUNDS.entries()) {

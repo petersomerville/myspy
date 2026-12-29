@@ -8,10 +8,11 @@
 // Every classroom gets a door. You can have 4 to 10 doors.
 // A door with a room opens. A door without one is locked,
 // because we haven't built that classroom yet!
+// "needs" keeps a door locked until you pass that other class.
 
 const CLASSROOMS = [
   { name: "Hand-to-Hand Combat", room: "combat" },
-  { name: "Disguises", room: "disguises" },
+  { name: "Disguises", room: "disguises", needs: "combat" },
   { name: "Code Breaking" },
   { name: "Laser Dodging" },
   { name: "Gadgets" },
