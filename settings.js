@@ -23,6 +23,13 @@ const CREATURES = [
   "Tracker Jacker",
 ];
 
+// The spy's outfit matches the color word. The computer already knows
+// lots of colors. If you invent one, mix the paint for it here, like this:
+//   "Lava": "#ff4400",
+
+const PAINTS = {
+};
+
 
 // ---------- 2. THE RULES ----------
 // What House of Pain does : the button that beats it

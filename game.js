@@ -42,6 +42,12 @@ function showLives() {
   $("lives").textContent = "❤️".repeat(left) + "🖤".repeat(MISSES_ALLOWED - left);
 }
 
+// Turns a color word into paint: "Midnight Blue" becomes "midnightblue",
+// which is a color the browser already knows.
+function paintFor(color) {
+  return PAINTS[color] || color.toLowerCase().replaceAll(" ", "");
+}
+
 // ---------- Cards ----------
 
 // lines is a list of [text, style]. onNext runs when the button is tapped.
@@ -69,7 +75,9 @@ function showWelcome() {
   $("shout").textContent = "Welcome to Spy School";
   showCard([["What's your first name?"]], "Get my code name", () => {
     const name = input.value.trim() || "Recruit";
-    codeName = pickRandom(COLORS) + " " + pickRandom(CREATURES);
+    const color = pickRandom(COLORS);
+    codeName = color + " " + pickRandom(CREATURES);
+    stage.style.setProperty("--outfit", paintFor(color));
     showCodeName(name);
   });
   const input = document.createElement("input");
@@ -150,7 +158,9 @@ function playerTaps(move) {
 
 function hit(move) {
   pose(attack, move);
-  $("shout").textContent = move.startsWith("block") ? "Blocked!" : "POW!";
+  const blocked = move.startsWith("block");
+  $("shout").textContent = blocked ? "Blocked!" : "POW!";
+  playSound(blocked ? "block" : "hit");
   movesLeft = movesLeft - 1;
   finishMove(600);
 }
@@ -160,6 +170,7 @@ function miss(message) {
   movesLeft = movesLeft - 1;
   showLives();
   $("shout").textContent = message;
+  playSound("miss");
   // Show which button was the right one
   document.querySelector(`[data-move="${ANSWERS[attack]}"]`).classList.add("answer");
   pose(attack, "hit");
@@ -203,6 +214,7 @@ function pass() {
   pose("", "win");
   $("title").textContent = "Class passed";
   $("shout").textContent = PASS_LINE;
+  playSound("finish");
   for (let i = 0; i < 40; i++) {
     const bit = document.createElement("i");
     bit.style.left = Math.random() * 100 + "%";
@@ -256,6 +268,9 @@ function findMistake() {
     return "The game can't read settings.js. Look for a missing comma, quote or bracket near your last change.";
   }
   if (!COLORS.length || !CREATURES.length) return "COLORS and CREATURES each need at least one word.";
+  for (const color of COLORS) {
+    if (!CSS.supports("color", paintFor(color))) return `What does "${color}" look like? Add its paint to PAINTS.`;
+  }
   if (!ROUNDS.length) return "ROUNDS needs at least one round.";
   for (const [i, r] of ROUNDS.entries()) {
     const where = "Round " + (i + 1) + ": ";

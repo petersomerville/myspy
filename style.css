@@ -39,9 +39,17 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 .door { transform-box: fill-box; transform-origin: right; transition: transform .1s; }
 .target { fill: #fff; stroke: #ff7b00; stroke-width: 6; visibility: hidden; }
 
-.coat, .hat { fill: #22333b; }
-.spy-legs, .spy-leg-kick { stroke: #111b20; stroke-width: 12; stroke-linecap: round; }
-.spy-arms, .spy-arm-punch { stroke: #3f5a67; stroke-width: 10; stroke-linecap: round; }
+/* --outfit is set by game.js to match the code name */
+#stage { --outfit: #22333b; --sleeves: #3f5a67; --pants: #111b20; }
+@supports (color: color-mix(in srgb, red, blue)) {
+  #stage {
+    --sleeves: color-mix(in srgb, var(--outfit) 65%, #8a8a8a);
+    --pants: color-mix(in srgb, var(--outfit) 45%, black);
+  }
+}
+.coat, .hat { fill: var(--outfit); stroke: #111b20; stroke-width: 3; stroke-linejoin: round; }
+.spy-legs, .spy-leg-kick { stroke: var(--pants); stroke-width: 12; stroke-linecap: round; }
+.spy-arms, .spy-arm-punch { stroke: var(--sleeves); stroke-width: 10; stroke-linecap: round; }
 .skin { fill: #d9a577; }
 .shades { fill: #000; }
 .shield { fill: #4cc9f0; stroke: #fff; stroke-width: 4; }
