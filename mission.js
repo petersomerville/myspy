@@ -81,20 +81,52 @@ function graduate() {
   const left = MISSES_ALLOWED - misses;
   const best = SPY_RANKS[SPY_RANKS.length - 1];
   spyRank = SPY_RANKS[left - 1];
+  earned.add(room.id);
 
   showTeacher("party");
   $("app").classList.remove("night"); // the lights come back on
   $("title").textContent = "Mission complete";
   $("shout").textContent = room.passLine;
-  celebrate(room.id, spyRank, "Your teachers", "🎖️", "is now a", "Spy School");
-  playSound("radio");
+  playSound("finish");
+  throwConfetti();
+  makeBadge(left);
+  clock = setTimeout(showBadge, 1800);
   showCard(
     [
       ["You're a " + spyRank + "!", "big"],
-      [`📻 "Come in, ${codeName}. The dogs say thank you!"`],
       [spyRank === best ? "All " + left + " martinis. Perfect mission!" : `Finish with all ${MISSES_ALLOWED} martinis to become a ${best}.`],
+      ["Your walkie-talkie is buzzing..."],
     ],
+    "📻 Answer it", answerRadio
+  );
+}
+
+function showBadge() {
+  $("shout").textContent = ""; // so it doesn't cover the badge
+  $("badge").removeAttribute("hidden");
+}
+
+function answerRadio() {
+  playSound("radio");
+  showBadge(); // in case you answered before it appeared
+  showCard(
+    [["📻 Come in, " + codeName + "!"], [RADIO_MESSAGE]],
     "Back to the atrium", leaveClass,
     "Play the mission again", startRoom
   );
+}
+
+// Gold for the best rank, silver for the next one, then bronze
+function makeBadge(left) {
+  const metal = ["gold", "silver"][MISSES_ALLOWED - left] || "bronze";
+  $("badge").setAttribute("class", metal);
+  $("badge").setAttribute("aria-label", "Secret spy badge: " + spyRank + " " + codeName);
+  fitText("badge-rank", spyRank.toUpperCase(), 30, 158);
+  fitText("badge-name", codeName, 17, 120);
+}
+
+// Shrinks long words so they fit on the badge
+function fitText(id, text, size, room) {
+  $(id).textContent = text;
+  $(id).setAttribute("font-size", Math.min(size, room / (text.length * 0.66)));
 }

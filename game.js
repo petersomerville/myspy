@@ -302,10 +302,18 @@ function showPassedCard(playAgain) {
 }
 
 // Fanfare and confetti, then the scroll unrolls. Every classroom can use this.
-// verb and job change the small words on the scroll.
-function celebrate(room, className, teacher, seal, verb = "has mastered", job = "Instructor") {
+function celebrate(room, className, teacher, seal) {
   earned.add(room);
   playSound("finish");
+  throwConfetti();
+  $("scroll-name").textContent = codeName;
+  $("scroll-class").textContent = className;
+  $("scroll-teacher").textContent = teacher;
+  $("scroll-seal").textContent = seal;
+  clock = setTimeout(() => { $("scroll").hidden = false; }, 1800);
+}
+
+function throwConfetti() {
   for (let i = 0; i < 40; i++) {
     const bit = document.createElement("i");
     bit.style.left = Math.random() * 100 + "%";
@@ -313,17 +321,11 @@ function celebrate(room, className, teacher, seal, verb = "has mastered", job = 
     bit.style.animationDelay = Math.random() * 2 + "s";
     $("confetti").append(bit);
   }
-  $("scroll-name").textContent = codeName;
-  $("scroll-class").textContent = className;
-  $("scroll-teacher").textContent = teacher;
-  $("scroll-seal").textContent = seal;
-  $("scroll-verb").textContent = verb;
-  $("scroll-job").textContent = job;
-  clock = setTimeout(() => { $("scroll").hidden = false; }, 1800);
 }
 
 function clearCelebration() {
   clearTimeout(clock);
+  $("badge").setAttribute("hidden", "");
   $("scroll").hidden = true;
   $("confetti").replaceChildren();
 }

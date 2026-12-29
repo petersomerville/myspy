@@ -4,6 +4,7 @@
 const LANES = 4;
 const CAR_Y = 0.8; // how far down the road your car sits (0 is the top, 1 is the bottom)
 const CAR_LONG = 0.14;
+const MOST_REPEATS = 3; // the same row of cars can come at most this many times in a row
 const HOUSE_TALL = 0.45;
 const HOUSE_ROOFS = ["#2a9d8f", "#8a4fb0", "#c1121f"]; // one for each level
 const TRAFFIC_COLORS = ["#e63946", "#f1faee", "#457b9d", "#f4a261", "#8d99ae", "#6a4c93"];
@@ -49,6 +50,8 @@ function startDrive(now) {
     x: 1.5, // which lane you're in. 1.5 means between lanes 1 and 2
     traffic: [],
     openLane: 1,
+    pattern: "", // which lanes the last row of cars was in
+    repeats: 0, // how many rows in a row have looked like that
     untilNext: 1.2,
     time: 0,
     distance: 0,
@@ -144,11 +147,19 @@ function arrive(passed) {
 // One lane always stays open, and it never jumps more than one lane
 // at a time, so there's always a way through.
 function addTraffic() {
-  const lane = drive.openLane + pickRandom([-1, 0, 1]);
-  drive.openLane = Math.max(0, Math.min(LANES - 1, lane));
-  const blocked = [0, 1, 2, 3].filter((l) => l !== drive.openLane);
-  for (const l of shuffle(blocked).slice(0, drive.now.cars)) {
-    drive.traffic.push({ lane: l, y: -0.2, paint: room.night ? "#f1faee" : pickRandom(TRAFFIC_COLORS) });
+  let open, cars, pattern;
+  do {
+    open = Math.max(0, Math.min(LANES - 1, drive.openLane + pickRandom([-1, 0, 1])));
+    const blocked = [0, 1, 2, 3].filter((l) => l !== open);
+    cars = shuffle(blocked).slice(0, drive.now.cars).sort();
+    pattern = cars.join();
+  } while (pattern === drive.pattern && drive.repeats >= MOST_REPEATS); // try again
+
+  drive.repeats = pattern === drive.pattern ? drive.repeats + 1 : 1;
+  drive.pattern = pattern;
+  drive.openLane = open;
+  for (const lane of cars) {
+    drive.traffic.push({ lane, y: -0.2, paint: room.night ? "#f1faee" : pickRandom(TRAFFIC_COLORS) });
   }
 }
 

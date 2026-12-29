@@ -243,6 +243,9 @@ const VILLAIN_WINS_LINE = "Finders keepers! Woof!";
 //                 1 left     2 left    3 left
 const SPY_RANKS = ["Gumshoe", "Sleuth", "Spymaster"];
 
+// What you hear on your walkie-talkie after you get your badge
+const RADIO_MESSAGE = "Stay tuned for your first spy mission assignment...";
+
 // Each part borrows a game from a class, so it uses the same settings.
 // story = what the player reads before that part starts
 // You get three martinis for the WHOLE mission!
