@@ -32,8 +32,8 @@ const CREATURES = [
 const ANSWERS = {
   housePunch: "blockPunch",
   houseKick: "blockKick",
-  topDoor:"punch",
-  bottomDoor:"kick",
+  topDoor: "punch",
+  bottomDoor: "kick",
   // YOUR TURN: add a line for topDoor and a line for bottomDoor
 };
 
