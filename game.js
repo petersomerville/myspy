@@ -109,6 +109,8 @@ function showCodeName(name) {
 function startClass() {
   round = 0;
   misses = 0;
+  clearTimeout(clock);
+  $("scroll").hidden = true;
   $("confetti").replaceChildren();
   showLives();
   showRoundCard();
@@ -229,14 +231,14 @@ function pass() {
     bit.style.animationDelay = Math.random() * 2 + "s";
     $("confetti").append(bit);
   }
-  showCard([["", "certificate"]], "Train again", startClass);
-  const lines = [["Spy School certifies"], [codeName, "big"], ["in Hand-to-Hand Combat"]];
-  for (const [text, style] of lines) {
-    const p = document.createElement("div");
-    p.textContent = text;
-    p.className = style || "";
-    card.firstChild.append(p);
-  }
+  showCard([["You passed!", "big"]], "Train again", startClass);
+  clock = setTimeout(showScroll, 1800); // enjoy the flying roof first
+}
+
+function showScroll() {
+  $("scroll-name").textContent = codeName;
+  $("scroll-class").textContent = CLASS_NAME;
+  $("scroll").hidden = false;
 }
 
 function fail() {

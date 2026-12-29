@@ -106,6 +106,37 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 }
 #confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall 2.2s linear infinite; }
 
+/* ---------- Certificate scroll ---------- */
+#scroll {
+  position: absolute; inset: 8px 14px; display: flex; flex-direction: column; justify-content: center;
+  color: #3b2412; text-align: center; font: 17px/1.3 Palatino, Georgia, serif;
+}
+.roller {
+  position: relative; z-index: 1; flex: none; height: 20px; border-radius: 10px;
+  background: linear-gradient(#c98f4e, #7a4a1e); box-shadow: 0 3px 6px #0006;
+}
+.roller::before, .roller::after {
+  content: ""; position: absolute; top: -4px; width: 14px; height: 28px; border-radius: 7px; background: #d4a017;
+}
+.roller::before { left: -7px; }
+.roller::after { right: -7px; }
+.paper {
+  display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px;
+  margin: -6px 12px; padding: 14px 16px; height: 100%; overflow: hidden;
+  background: linear-gradient(90deg, #d9b777, #fbeecb 12%, #fff6dc 50%, #fbeecb 88%, #d9b777);
+  animation: unroll .9s ease-out;
+}
+.school { font-size: 22px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+#scroll-name { font-size: 31px; font-weight: bold; line-height: 1.05; color: #9d1c2b; }
+#scroll-class { font-size: 23px; font-weight: bold; line-height: 1.1; }
+.signed { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; }
+.signed i { display: block; font: italic 22px "Snell Roundhand", "Brush Script MT", cursive; border-bottom: 1px solid; }
+.signed small { font-size: 13px; }
+.seal {
+  display: grid; place-items: center; width: 54px; height: 54px; font-size: 26px;
+  background: #c1121f; border: 5px dotted #7d0a14; border-radius: 50%; transform: rotate(-12deg);
+}
+
 /* ---------- Timer ---------- */
 #timer { height: 12px; background: #10091f; }
 #timer-bar { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
@@ -115,8 +146,6 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 #card { display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
 #card p { margin: 0; }
 #card .big { font-size: 30px; line-height: 1.1; color: #ffd60a; }
-#card .certificate { padding: 14px; color: #231942; background: #fff8e1; border: 5px double #b8860b; border-radius: 8px; }
-#card .certificate .big { color: #9d4348; }
 #card input {
   width: 100%; padding: 12px; font: inherit; font-size: 20px; text-align: center;
   border: 0; border-radius: 12px; user-select: text; -webkit-user-select: text;
@@ -141,12 +170,18 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4cc9f0; outline-
 /* ---------- Small screens ---------- */
 @media (max-height: 600px) {
   #panel { min-height: 180px; padding: 10px; }
+  .paper { padding: 10px 14px; font-size: 15px; line-height: 1.15; }
+  .school { font-size: 18px; }
+  #scroll-name { font-size: 25px; }
+  #scroll-class { font-size: 19px; }
+  .seal { width: 42px; height: 42px; font-size: 20px; }
   #buttons { gap: 10px; }
   #buttons button { min-height: 76px; }
 }
 
 @keyframes shake { 50% { transform: translateX(-4px); } }
 @keyframes fly-at-us { from { transform: scale(.3); } }
+@keyframes unroll { from { height: 0; padding-block: 0; } }
 @keyframes hop { to { transform: translateY(-14px); } }
 @keyframes fall { to { transform: translateY(120vh) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { *, #stage * { animation: none !important; } }

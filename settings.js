@@ -77,6 +77,10 @@ const ROUNDS = [
 const MISSES_ALLOWED = 3; // on this many misses, you fail
 
 
+// The skill written on the certificate scroll
+const CLASS_NAME = "Hand-to-Hand Combat";
+
+
 // ---------- 5. WHAT HOUSE OF PAIN SAYS ----------
 
 const PASS_LINE = "Raise the roof!";
