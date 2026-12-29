@@ -49,7 +49,8 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 
 /* ---------- House poses ---------- */
 .arm-punch, .leg-kick, .shield, .spy-arm-punch, .spy-leg-kick, #trash { visibility: hidden; }
-[data-house="housePunch"] .arm-rest { visibility: hidden; }
+/* Hide the resting limb while its attacking version is showing */
+[data-house="housePunch"] .arm-rest, [data-house="houseKick"] .leg-rest { visibility: hidden; }
 [data-house="housePunch"] .arm-punch, [data-house="houseKick"] .leg-kick { visibility: visible; animation: shake .12s infinite; }
 [data-house="topDoor"] .door.top, [data-house="bottomDoor"] .door.bottom { transform: scaleX(.12); }
 [data-house="topDoor"] .target.top, [data-house="bottomDoor"] .target.bottom { visibility: visible; }
@@ -60,6 +61,7 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 [data-spy="blockPunch"] .shield.high, [data-spy="blockKick"] .shield.low { visibility: visible; }
 [data-spy="punch"] #spy, [data-spy="kick"] #spy { transform: translateX(108px); }
 [data-spy="punch"] .spy-arm-punch, [data-spy="kick"] .spy-leg-kick { visibility: visible; }
+[data-spy="punch"] .spy-arm-rest, [data-spy="kick"] .spy-leg-rest { visibility: hidden; }
 [data-spy="punch"] #house, [data-spy="kick"] #house { animation: shake .1s 4; }
 [data-spy="hit"] #spy { transform: translate(-14px, -70px) rotate(-75deg); }
 

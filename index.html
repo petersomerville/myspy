@@ -21,8 +21,9 @@
         <rect class="floor" x="-500" y="288" width="1360" height="600"/>
 
         <g id="house">
-          <path class="limb" d="M205 255V292M285 255V292"/>
-          <path class="shoe" d="M182 300q0-16 26-16v16zM262 300q0-16 26-16v16z"/>
+          <g class="leg-rest"><path class="limb" d="M205 255V292"/><path class="shoe" d="M182 300q0-16 26-16v16z"/></g>
+          <path class="limb" d="M285 255V292"/>
+          <path class="shoe" d="M262 300q0-16 26-16v16z"/>
           <path class="limb" d="M318 185L342 212"/>
           <circle class="glove" cx="343" cy="214" r="14"/>
           <rect class="wall" x="170" y="110" width="150" height="150" rx="4"/>
@@ -52,10 +53,12 @@
         </g>
 
         <g id="spy">
-          <path class="spy-legs" d="M46 245L38 294M60 245L70 294"/>
+          <path class="spy-legs" d="M46 245L38 294"/>
+          <path class="spy-legs spy-leg-rest" d="M60 245L70 294"/>
           <path class="spy-leg-kick" d="M58 246L118 238"/>
           <path class="coat" d="M36 200q17-12 34 0l8 60H28z"/>
-          <path class="spy-arms" d="M40 208L62 226M66 208L82 216"/>
+          <path class="spy-arms" d="M40 208L62 226"/>
+          <path class="spy-arms spy-arm-rest" d="M66 208L82 216"/>
           <path class="spy-arm-punch" d="M64 207L120 196"/>
           <circle class="skin" cx="53" cy="178" r="17"/>
           <path class="shades" d="M50 172h22v9H50z"/>
