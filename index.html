@@ -20,60 +20,96 @@
 
     <!-- The stage: data-house and data-spy choose which pose is showing -->
     <div id="stage" data-house="" data-spy="">
-      <svg viewBox="0 0 360 320" aria-hidden="true">
-        <rect class="floor" x="-500" y="288" width="1360" height="600"/>
+      <!-- We're looking over the spy's shoulder. Things drawn later are closer to us. -->
+      <svg viewBox="0 -30 360 350" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <rect class="floor" x="-500" y="246" width="1360" height="600"/>
+        <path class="floor-lines" d="M170 246L20 330M200 246L150 330M230 246L280 330M260 246L410 330M130 246L-140 330M300 246L570 330"/>
+        <ellipse class="shadow" cx="215" cy="280" rx="82" ry="9"/>
 
         <g id="house">
-          <g class="leg-rest"><path class="limb" d="M205 255V292"/><path class="shoe" d="M182 300q0-16 26-16v16z"/></g>
-          <path class="limb" d="M285 255V292"/>
-          <path class="shoe" d="M262 300q0-16 26-16v16z"/>
-          <path class="limb" d="M318 185L342 212"/>
-          <circle class="glove" cx="343" cy="214" r="14"/>
-          <rect class="wall" x="170" y="110" width="150" height="150" rx="4"/>
+          <g><path class="limb" d="M178 232V268"/><path class="shoe" d="M160 282q0-20 18-20q18 0 18 20z"/></g>
+          <g class="leg-rest"><path class="limb" d="M252 232V268"/><path class="shoe" d="M234 282q0-20 18-20q18 0 18 20z"/></g>
+          <rect class="wall" x="140" y="90" width="150" height="146" rx="4"/>
 
           <g id="roof">
-            <rect class="chimney" x="282" y="48" width="22" height="45"/>
-            <path class="tiles" d="M152 114L245 38L338 114Z"/>
+            <rect class="chimney" x="254" y="28" width="22" height="45"/>
+            <path class="tiles" d="M120 94L215 16L310 94Z"/>
           </g>
 
           <g class="face">
-            <rect x="188" y="124" width="36" height="30" rx="3"/>
-            <rect x="266" y="124" width="36" height="30" rx="3"/>
-            <circle cx="201" cy="141" r="7"/>
-            <circle cx="279" cy="141" r="7"/>
-            <path d="M184 116L226 128M306 116L264 128"/>
+            <rect x="156" y="104" width="38" height="28" rx="3"/>
+            <rect x="236" y="104" width="38" height="28" rx="3"/>
+            <circle cx="177" cy="121" r="7"/>
+            <circle cx="253" cy="121" r="7"/>
+            <path d="M152 97L197 109M278 97L233 109"/>
           </g>
 
-          <rect class="inside" x="212" y="168" width="66" height="92"/>
-          <g class="target top"><circle cx="245" cy="191" r="18"/><circle cx="245" cy="191" r="8"/></g>
-          <g class="target bottom"><circle cx="245" cy="237" r="18"/><circle cx="245" cy="237" r="8"/></g>
-          <g class="door top"><rect x="212" y="168" width="66" height="45"/><circle cx="222" cy="202" r="4"/></g>
-          <g class="door bottom"><rect x="212" y="215" width="66" height="45"/><circle cx="222" cy="225" r="4"/></g>
+          <rect class="inside" x="182" y="144" width="66" height="90"/>
+          <g class="target top"><circle cx="215" cy="167" r="17"/><circle cx="215" cy="167" r="7"/></g>
+          <g class="target bottom"><circle cx="215" cy="211" r="17"/><circle cx="215" cy="211" r="7"/></g>
+          <g class="door top"><rect x="182" y="144" width="66" height="44"/><circle cx="192" cy="178" r="4"/></g>
+          <g class="door bottom"><rect x="182" y="190" width="66" height="44"/><circle cx="192" cy="200" r="4"/></g>
 
-          <g class="arm-rest"><path class="limb" d="M170 190L146 212"/><circle class="glove" cx="146" cy="208" r="15"/></g>
-          <g class="arm-punch"><path class="limb" d="M172 180L118 172"/><circle class="glove" cx="112" cy="171" r="27"/></g>
-          <g class="leg-kick"><path class="limb" d="M200 256L125 250"/><path class="shoe" d="M132 276V230q-6-14-20-14q-14 0-14 16v44z"/></g>
+          <g><path class="limb" d="M290 162L314 186"/><circle class="glove" cx="315" cy="187" r="15"/></g>
+          <g class="arm-rest"><path class="limb" d="M140 162L116 186"/><circle class="glove" cx="115" cy="187" r="15"/></g>
+
+          <!-- The attacks: huge, because they're flying right at us -->
+          <g class="arm-punch">
+            <path class="limb thick" d="M142 160L126 156"/>
+            <circle class="glove" cx="116" cy="148" r="47"/>
+            <path class="crease" d="M88 132q4-16 14-14q8 2 6 16M108 130q4-16 14-14q8 2 6 16M128 132q4-14 13-11q8 3 4 16M84 162q-2 14 14 16h26"/>
+          </g>
+          <g class="leg-kick">
+            <path class="limb thick" d="M252 230L262 236"/>
+            <path class="shoe" d="M268 176c30 0 42 26 38 54c-3 18-6 24-5 38c1 20-12 30-32 30s-34-10-33-30c1-14-3-20-6-38c-4-28 8-54 38-54z"/>
+            <path class="crease" d="M243 204h50M240 220h56M242 236h51M248 266h41M247 280h42"/>
+          </g>
         </g>
 
+        <!-- A flash where the spy's punch or kick lands -->
+        <path class="pow top" d="M215 124l10 24l24-12l-8 25l27 6l-25 13l12 24l-26-7l-9 26l-13-24l-25 9l9-25l-25-12l26-8l-8-25l23 11z"/>
+        <path class="pow bottom" d="M215 168l10 24l24-12l-8 25l27 6l-25 13l12 24l-26-7l-9 26l-13-24l-25 9l9-25l-25-12l26-8l-8-25l23 11z"/>
+
         <g id="spy">
-          <path class="spy-legs" d="M46 245L38 294"/>
-          <path class="spy-legs spy-leg-rest" d="M60 245L70 294"/>
-          <path class="spy-leg-kick" d="M58 246L118 238"/>
-          <path class="coat" d="M36 200q17-12 34 0l8 60H28z"/>
-          <path class="spy-arms" d="M40 208L62 226"/>
-          <path class="spy-arms spy-arm-rest" d="M66 208L82 216"/>
-          <path class="spy-arm-punch" d="M64 207L120 196"/>
-          <circle class="skin" cx="53" cy="178" r="17"/>
-          <path class="shades" d="M50 172h22v9H50z"/>
-          <path class="hat" d="M26 168h56v-6H70l-4-20H42l-4 20H26z"/>
-          <path class="shield high" d="M80 150q14 8 20 0v36q0 14-10 20q-10-6-10-20z"/>
-          <path class="shield low" d="M80 222q14 8 20 0v36q0 14-10 20q-10-6-10-20z"/>
+          <g class="block-high">
+            <path class="sleeve" d="M116 286L118 200"/>
+            <path class="shield" d="M76 108q40 16 80 0v56q0 38-40 54q-40-16-40-54z"/>
+          </g>
+          <g class="block-low">
+            <path class="sleeve" d="M112 286L226 262"/>
+            <path class="shield" d="M222 182q42 16 84 0v64q0 40-42 56q-42-16-42-56z"/>
+          </g>
+          <g class="spy-punch">
+            <path class="reach-arm" d="M92 262L198 170L210 182L132 304Z"/>
+            <circle class="skin" cx="209" cy="172" r="13"/>
+          </g>
+          <g class="spy-kick">
+            <path class="reach-leg" d="M104 400L200 214L222 224L176 400Z"/>
+            <path class="boot" d="M192 226q-4-34 18-36q24 0 22 40q-20 10-40-4z"/>
+          </g>
+          <g class="arms-up">
+            <path class="sleeve" d="M28 280L8 190M122 280L142 190"/>
+            <circle class="skin" cx="7" cy="182" r="12"/><circle class="skin" cx="143" cy="182" r="12"/>
+          </g>
+          <g class="spy-body">
+            <g class="left-guard"><path class="sleeve" d="M22 300L10 254"/><circle class="skin" cx="10" cy="246" r="12"/></g>
+            <g class="right-guard"><path class="sleeve" d="M128 300L142 254"/><circle class="skin" cx="142" cy="246" r="12"/></g>
+            <path class="coat" d="M8 440V316Q12 268 52 260H98Q138 268 142 316V440Z"/>
+            <path class="seam" d="M75 278V440"/>
+            <circle class="skin" cx="75" cy="234" r="23"/>
+            <path class="collar" d="M46 268Q50 248 58 246Q75 258 92 246Q100 248 104 268Q75 284 46 268Z"/>
+            <path class="hat" d="M48 216L54 182Q75 170 96 182L102 216Z"/>
+            <path class="hat-band" d="M49 206H101L102 216H48Z"/>
+            <ellipse class="hat" cx="75" cy="219" rx="44" ry="8"/>
+          </g>
         </g>
 
         <g id="trash">
-          <path d="M22 224h70l-8 74H30z"/>
-          <path d="M42 238l4 48M57 238v48M72 238l-4 48"/>
-          <rect x="16" y="214" width="82" height="12" rx="5"/>
+          <path class="sleeve pants" d="M62 226L48 166M88 226L104 170"/>
+          <path class="boot" d="M34 168q-2-20 14-20q16 0 14 20zM90 172q-2-20 14-20q16 0 14 20z"/>
+          <path class="can" d="M26 226h98l-10 86H36z"/>
+          <path class="can" d="M54 242l4 56M75 242v56M96 242l-4 56"/>
+          <rect class="can" x="18" y="214" width="114" height="14" rx="6"/>
         </g>
       </svg>
       <div id="shout" role="status"></div>

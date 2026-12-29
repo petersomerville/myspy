@@ -28,7 +28,11 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
 #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage svg { overflow: visible; }
 .floor { fill: #7f5539; }
+.floor-lines { stroke: #6b452c; stroke-width: 3; }
+.shadow { fill: #000; opacity: .25; }
 .limb { stroke: #3d2c2e; stroke-width: 11; stroke-linecap: round; fill: none; }
+.limb.thick { stroke-width: 24; }
+.crease { stroke: #3d2c2e; stroke-width: 4; stroke-linecap: round; fill: none; }
 .wall { fill: #ffe8c2; stroke: #3d2c2e; stroke-width: 4; }
 .tiles, .chimney { fill: #9d4348; stroke: #3d2c2e; stroke-width: 4; stroke-linejoin: round; }
 .glove { fill: #e63946; stroke: #3d2c2e; stroke-width: 4; }
@@ -50,37 +54,49 @@ header { display: flex; justify-content: space-between; padding: 10px 16px; font
     --pants: color-mix(in srgb, var(--outfit) 45%, black);
   }
 }
-.coat, .hat { fill: var(--outfit); stroke: #111b20; stroke-width: 3; stroke-linejoin: round; }
-.spy-legs, .spy-leg-kick { stroke: var(--pants); stroke-width: 12; stroke-linecap: round; }
-.spy-arms, .spy-arm-punch { stroke: var(--sleeves); stroke-width: 10; stroke-linecap: round; }
+.coat, .hat { fill: var(--outfit); }
+.collar, .reach-arm { fill: var(--sleeves); }
+.reach-leg { fill: var(--pants); }
 .skin { fill: #d9a577; }
-.shades { fill: #000; }
-.shield { fill: #4cc9f0; stroke: #fff; stroke-width: 4; }
-#trash { fill: #8d99ae; stroke: #3d405b; stroke-width: 4; }
+.boot, .hat-band { fill: #111; }
+.coat, .hat, .collar, .reach-arm, .reach-leg, .skin, .boot { stroke: #111b20; stroke-width: 3; stroke-linejoin: round; }
+.seam { stroke: #111b20; stroke-width: 2; opacity: .5; }
+.sleeve { stroke: var(--sleeves); stroke-width: 20; stroke-linecap: round; fill: none; }
+.sleeve.pants { stroke: var(--pants); }
+.shield { fill: #4cc9f0; fill-opacity: .8; stroke: #fff; stroke-width: 6; }
+.pow { fill: #ffd60a; stroke: #ff7b00; stroke-width: 4; stroke-linejoin: round; }
+.can { fill: #8d99ae; stroke: #3d405b; stroke-width: 4; }
+
+/* ---------- Hidden until needed ---------- */
+.arm-punch, .leg-kick, .pow, .block-high, .block-low, .spy-punch, .spy-kick, .arms-up, #trash { visibility: hidden; }
 
 /* ---------- House poses ---------- */
-.arm-punch, .leg-kick, .shield, .spy-arm-punch, .spy-leg-kick, #trash { visibility: hidden; }
 /* Hide the resting limb while its attacking version is showing */
 [data-house="housePunch"] .arm-rest, [data-house="houseKick"] .leg-rest { visibility: hidden; }
-[data-house="housePunch"] .arm-punch, [data-house="houseKick"] .leg-kick { visibility: visible; animation: shake .12s infinite; }
+.arm-punch, .leg-kick { transform-box: fill-box; transform-origin: center; }
+[data-house="housePunch"] .arm-punch, [data-house="houseKick"] .leg-kick {
+  visibility: visible;
+  animation: fly-at-us .14s ease-out, shake .12s .14s infinite;
+}
 [data-house="topDoor"] .door.top, [data-house="bottomDoor"] .door.bottom { transform: scaleX(.12); }
 [data-house="topDoor"] .target.top, [data-house="bottomDoor"] .target.bottom { visibility: visible; }
 
 /* ---------- Spy poses ---------- */
-#spy { transition: transform .13s ease-out; transform-box: fill-box; transform-origin: center; }
-[data-spy="blockPunch"] #spy, [data-spy="blockKick"] #spy { transform: translateX(-16px); }
-[data-spy="blockPunch"] .shield.high, [data-spy="blockKick"] .shield.low { visibility: visible; }
-[data-spy="punch"] #spy, [data-spy="kick"] #spy { transform: translateX(108px); }
-[data-spy="punch"] .spy-arm-punch, [data-spy="kick"] .spy-leg-kick { visibility: visible; }
-[data-spy="punch"] .spy-arm-rest, [data-spy="kick"] .spy-leg-rest { visibility: hidden; }
+.spy-body { transition: transform .13s ease-out; transform-box: fill-box; transform-origin: center; }
+[data-spy="blockPunch"] .block-high, [data-spy="blockKick"] .block-low,
+[data-spy="punch"] .spy-punch, [data-spy="punch"] .pow.top,
+[data-spy="kick"] .spy-kick, [data-spy="kick"] .pow.bottom,
+[data-spy="win"] .arms-up { visibility: visible; }
+[data-spy="blockPunch"] .right-guard, [data-spy="blockKick"] .right-guard,
+[data-spy="punch"] .right-guard, [data-spy="win"] .right-guard, [data-spy="win"] .left-guard { visibility: hidden; }
 [data-spy="punch"] #house, [data-spy="kick"] #house { animation: shake .1s 4; }
-[data-spy="hit"] #spy { transform: translate(-14px, -70px) rotate(-75deg); }
+[data-spy="hit"] .spy-body { transform: translate(-24px, 34px) rotate(-28deg); }
 
 /* ---------- Endings ---------- */
 [data-spy="trash"] #trash { visibility: visible; }
-[data-spy="trash"] #spy { transform: translate(-36px, -26px) rotate(180deg); }
+[data-spy="trash"] #spy { display: none; }
 #roof { transition: transform .7s cubic-bezier(.2, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
-[data-spy="win"] #roof { transform: translateY(-34px) rotate(14deg); }
+[data-spy="win"] #roof { transform: translate(16px, -34px) rotate(14deg); }
 [data-spy="win"] #spy { animation: hop .4s infinite alternate; }
 
 #shout {
@@ -130,6 +146,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4cc9f0; outline-
 }
 
 @keyframes shake { 50% { transform: translateX(-4px); } }
-@keyframes hop { to { transform: translateY(-22px); } }
+@keyframes fly-at-us { from { transform: scale(.3); } }
+@keyframes hop { to { transform: translateY(-14px); } }
 @keyframes fall { to { transform: translateY(120vh) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { *, #stage * { animation: none !important; } }
