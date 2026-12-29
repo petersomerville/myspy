@@ -19,6 +19,7 @@ const COLORS = [
   "Turquoise",
   "Tangerine",
   "Jet Black",
+  "Lava",
 ];
 
 const CREATURES = [
@@ -42,6 +43,7 @@ const PAINTS = {
   "Emerald": "#0fa958",
   "Tangerine": "#ff7a00",
   "Jet Black": "#1c1c1c",
+  "Lava": "#ff4400",
 };
 
 
