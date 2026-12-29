@@ -71,6 +71,20 @@ function isOpen(classroom) {
   return Boolean(classroom.room) && (OPEN_ALL || !classroom.needs || earned.has(classroom.needs));
 }
 
+// Which certificates you have, and how many there are to earn
+function countCertificates() {
+  const built = CLASSROOMS.filter((c) => c.room);
+  return { have: built.filter((c) => earned.has(c.room)).map((c) => c.name), total: built.length };
+}
+
+document.getElementById("certificates").addEventListener("click", () => {
+  if (entering) return;
+  const { have, total } = countCertificates();
+  const left = total - have.length;
+  if (!have.length) say("No certificates yet. Pass a class to earn your first one!");
+  else say("📜 " + have.join(", ") + (left ? ". " + left + " to go!" : ". You have them all!"));
+});
+
 // Sets every door to open or locked. Returns the name of a door that just opened.
 function updateDoors() {
   let justOpened = null;
@@ -80,8 +94,14 @@ function updateDoors() {
     if (open && element.classList.contains("locked")) justOpened = classroom.name;
     element.classList.toggle("open", open);
     element.classList.toggle("locked", !open);
-    element.setAttribute("aria-label", classroom.name + (open ? "" : ", locked"));
+    const passed = earned.has(classroom.room);
+    element.classList.toggle("passed", passed);
+    element.setAttribute("aria-label", classroom.name + (open ? "" : ", locked") + (passed ? ", passed" : ""));
   }
+  const { have, total } = countCertificates();
+  const counter = document.getElementById("certificates");
+  counter.textContent = `📜 ${have.length} of ${total}`;
+  counter.setAttribute("aria-label", `Certificates: ${have.length} of ${total}`);
   return justOpened;
 }
 
