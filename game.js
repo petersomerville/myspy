@@ -66,8 +66,8 @@ function keyLabel(move) {
 // ---------- Cards ----------
 
 // lines is a list of [text, style]. onNext runs when the button is tapped.
-// canLeave adds a second button that goes back to the atrium.
-function showCard(lines, buttonText, onNext, canLeave) {
+// secondText and onSecond add a smaller second button.
+function showCard(lines, buttonText, onNext, secondText, onSecond) {
   $("buttons").hidden = true;
   card.hidden = false;
   card.replaceChildren();
@@ -81,13 +81,13 @@ function showCard(lines, buttonText, onNext, canLeave) {
   button.textContent = buttonText;
   card.append(button);
   button.focus({ preventScroll: true }); // so laptop players can press Enter
-  if (canLeave) {
-    const back = document.createElement("button");
-    back.type = "button";
-    back.className = "second";
-    back.textContent = "Back to the atrium";
-    back.onclick = leaveClass;
-    card.append(back);
+  if (secondText) {
+    const second = document.createElement("button");
+    second.type = "button";
+    second.className = "second";
+    second.textContent = secondText;
+    second.onclick = onSecond;
+    card.append(second);
   }
   card.onsubmit = (event) => {
     event.preventDefault();
@@ -280,7 +280,14 @@ function pass() {
   $("title").textContent = "Class passed";
   $("shout").textContent = PASS_LINE;
   celebrate("combat", CLASS_NAME, "House of Pain", "🏠");
-  showCard([["You passed!", "big"]], "Train again", startClass, true);
+  showPassedCard(startClass);
+}
+
+// After a win, the big button moves you on to your next certificate
+function showPassedCard(playAgain) {
+  const { have, total } = countCertificates();
+  const next = have.length < total ? "Get my next certificate" : "Back to the atrium";
+  showCard([["You passed!", "big"]], next, leaveClass, "Train again", playAgain);
 }
 
 // Fanfare and confetti, then the scroll unrolls. Every classroom can use this.
@@ -312,7 +319,7 @@ function fail() {
   pose("", "trash");
   $("title").textContent = "Class failed";
   $("shout").textContent = FAIL_LINE;
-  showCard([["Shake it off, " + codeName + "!"]], "Try again", startClass, true);
+  showCard([["Shake it off, " + codeName + "!"]], "Try again", startClass, "Back to the atrium", leaveClass);
 }
 
 // ---------- Taps ----------

@@ -87,12 +87,12 @@ function passRoom() {
   $("title").textContent = "Class passed";
   $("shout").textContent = room.passLine;
   celebrate(room.id, room.className, room.teacher, room.seal);
-  showCard([["You passed!", "big"]], "Train again", startRoom, true);
+  showPassedCard(startRoom);
 }
 
 function failRoom() {
   showTeacher("failed");
   $("title").textContent = "Class failed";
   $("shout").textContent = room.failLine;
-  showCard([["Shake it off, " + codeName + "!"]], "Try again", startRoom, true);
+  showCard([["Shake it off, " + codeName + "!"]], "Try again", startRoom, "Back to the atrium", leaveClass);
 }
