@@ -93,6 +93,37 @@ button.wall3d { cursor: pointer; }
 }
 /* Drawn big, then shrunk, so it stays sharp up close */
 .emblem { position: absolute; left: -260px; top: -102px; width: 520px; height: 204px; }
+/* ---------- The blackout and the night vision goggles ---------- */
+#darkness, #night-vision, #night-vision::before, #night-vision::after { position: absolute; inset: 0; pointer-events: none; }
+#darkness { background: #000; opacity: 0; }
+.dark #darkness { opacity: 1; animation: flicker 1.4s; }
+.dark.goggles-on #darkness { opacity: 0; animation: none; }
+#night-vision { display: none; }
+.goggles-on #night-vision { display: block; }
+/* First turn every color green, then darken all but two round lenses */
+#night-vision::before { content: ""; background: #2bff66; mix-blend-mode: color; }
+#night-vision::after {
+  content: "";
+  background:
+    repeating-linear-gradient(#0000 0 3px, #0003 3px 4px),
+    radial-gradient(ellipse 78% 62% at 50% 46%, #35ff7022 0 70%, #021a08cc 92%, #000 100%);
+}
+.goggles-on::after { display: none; }
+#goggles {
+  position: absolute; z-index: 1; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 12px 20px; white-space: nowrap;
+  font: inherit; color: #b6ffca; background: #06240f; border: 3px solid #2bff66; border-radius: 16px; animation: blink 1s infinite alternate;
+}
+.goggles-on #goggles { top: 12px; bottom: auto; padding: 8px 14px; font-size: 15px; animation: none; }
+.goggles-on .hides-secret .picture { display: none; }
+.secret {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
+  padding: 0; font: inherit; background: none; border: 0; cursor: pointer;
+}
+.secret .sign { background: #fff; border-color: #fff; }
+.secret .door3d { background: repeating-linear-gradient(45deg, #fff 0 10px, #9a9a9a 10px 20px); border-color: #fff; box-shadow: 0 0 34px 10px #fffc; }
+.secret .door3d::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; color: #111; }
+.secret .handle { background: #111; }
+
 #atrium-message {
   position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 18px; padding: 12px;
   text-align: center; background: #120c24dd; border: 2px solid #6b58a8; border-radius: 14px; pointer-events: none;
@@ -382,6 +413,8 @@ kbd { display: none; }
 @keyframes look-a { from { transform: translate(-8px, 4px); } to { transform: translate(8px, -5px); } }
 @keyframes look-b { from { transform: translate(7px, -5px); } to { transform: translate(-8px, 5px); } }
 @keyframes rainbow { to { filter: hue-rotate(360deg); } }
+@keyframes flicker { 0%, 12%, 30%, 52%, 70% { opacity: 0; } 8%, 24%, 42% { opacity: .85; } 62% { opacity: .5; } 100% { opacity: 1; } }
+@keyframes blink { from { opacity: .35; } to { opacity: 1; box-shadow: 0 0 22px #2bff66; } }
 @keyframes glow { from { opacity: .25; } to { opacity: 1; } }
 @keyframes zapped { 50% { opacity: .2; } }
 @keyframes hop { to { transform: translateY(-14px); } }

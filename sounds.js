@@ -91,6 +91,16 @@ const SOUNDS = {
     crash(1500, 0.45, 0.6);
     note("sine", 140, 40, 0.35, 0.4);
   },
+  // The lights go out: a long, falling groan and a clunk
+  powerDown() {
+    note("sawtooth", 260, 35, 1.3, 0.2);
+    crash(500, 0.25, 0.6, 1.3);
+  },
+  // Night vision goggles: a rising electric whine
+  goggles() {
+    crash(3000, 0.04, 0.3);
+    note("sine", 500, 3200, 0.9, 0.12, 0.05);
+  },
   // The roof comes off: whoosh, BOOM, fanfare!
   finish() {
     note("sine", 150, 900, 0.35, 0.3);

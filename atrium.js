@@ -9,6 +9,8 @@ const world = document.getElementById("world");
 
 // For testing: add ?unlock to the end of the web address to open every finished room
 const OPEN_ALL = location.search.includes("unlock");
+// For testing: add ?finale to start with every certificate
+const START_WITH_ALL = location.search.includes("finale");
 const ROOM_SIZE = 320; // how far away the walls are
 const LOOK_UP_LIMIT = 80; // degrees
 const LOOK_DOWN_LIMIT = -75;
@@ -26,6 +28,9 @@ const target = { turn: 0, tilt: 0, zoom: 0 };
 let walls = []; // each one is { element, angle, classroom, place }
 let gliding = false;
 let entering = false;
+let lightsOut = false; // true once you've earned every certificate
+let gogglesOn = false;
+let secretDoor = null;
 
 // ---------- Building the room ----------
 
@@ -33,6 +38,10 @@ function buildAtrium() {
   // Doors and picture walls take turns around the circle
   const count = CLASSROOMS.length * 2;
   const width = 2 * ROOM_SIZE * Math.tan(Math.PI / count);
+
+  // The secret door hides behind a picture, across from the last classroom
+  let secretWall = (count - 2 + count / 2) % count;
+  if (secretWall % 2 === 0) secretWall = secretWall + 1;
 
   for (let i = 0; i < count; i++) {
     const angle = (360 / count) * i;
@@ -57,19 +66,67 @@ function buildAtrium() {
       element.innerHTML = '<span class="picture"></span>';
       element.firstChild.textContent = PICTURES[((i - 1) / 2) % PICTURES.length];
     }
+    if (i === secretWall) addSecretDoor(element, angle);
     world.append(element);
     walls.push({ element, angle, classroom, place });
   }
 
   // Start facing away from the open door, so there's something to find
   const open = walls.find((w) => w.classroom && w.classroom.room);
-  view.turn = target.turn = open ? open.angle - 90 : 0;
+  view.turn = target.turn = open ? open.angle - 360 / CLASSROOMS.length : 0;
 }
 
 // A door opens if its room is built and you've passed the class it needs
 function isOpen(classroom) {
   return Boolean(classroom.room) && (OPEN_ALL || !classroom.needs || earned.has(classroom.needs));
 }
+
+// ---------- The blackout ----------
+
+function addSecretDoor(wall, angle) {
+  secretDoor = document.createElement("button");
+  secretDoor.type = "button";
+  secretDoor.className = "secret";
+  secretDoor.hidden = true;
+  secretDoor.innerHTML = '<span class="sign"></span><span class="door3d"><span class="handle"></span></span>';
+  secretDoor.firstChild.textContent = SECRET_DOOR.name;
+  secretDoor.addEventListener("click", () => {
+    if (!dragged) tryDoor(SECRET_DOOR, secretDoor, angle);
+  });
+  wall.classList.add("hides-secret");
+  wall.append(secretDoor);
+}
+
+// You have every certificate, so the lights flicker and go out
+function turnLightsOut() {
+  lightsOut = true;
+  atrium.classList.add("dark");
+  playSound("powerDown");
+  say("You have every certificate! Wait... what's happening?");
+  setTimeout(() => say("Who turned out the lights?"), 2200);
+  setTimeout(() => {
+    say("Something in your pocket is blinking...");
+    document.getElementById("goggles").hidden = false;
+  }, 4500);
+}
+
+function switchGoggles() {
+  gogglesOn = !gogglesOn;
+  atrium.classList.toggle("goggles-on", gogglesOn);
+  secretDoor.hidden = !gogglesOn;
+  playSound(gogglesOn ? "goggles" : "locked");
+  nameGoggles();
+  say(gogglesOn ? "Night vision on. Look around. Is something different?" : "It's pitch black in here.");
+}
+
+function nameGoggles() {
+  document.querySelector("#goggles span").textContent =
+    gogglesOn ? "Goggles off" : "Put on goggles";
+}
+nameGoggles();
+document.getElementById("goggles").addEventListener("click", () => {
+  if (!entering) switchGoggles();
+});
 
 // Which certificates you have, and how many there are to earn
 function countCertificates() {
@@ -114,10 +171,13 @@ function showAtrium(place = "atrium") {
   document.getElementById("title").textContent = "Spy School";
   atrium.classList.remove("fade");
   view.zoom = target.zoom = 0;
+  const { have, total } = countCertificates();
+  if (START_WITH_ALL) CLASSROOMS.forEach((c) => earned.add(c.room));
   const justOpened = updateDoors();
   say(justOpened
     ? "🔓 You unlocked " + justOpened + "! Go and find the door."
-    : "Drag to look around. Find a door that opens!");
+    : lightsOut ? "It's still dark. Keep looking around!" : "Drag to look around. Find a door that opens!");
+  if (place === "atrium" && !lightsOut && have.length === total) turnLightsOut();
   draw();
 }
 
@@ -184,6 +244,12 @@ function turnTo(angle) {
 
 function tryDoor(classroom, element, angle) {
   if (entering || !codeName) return; // sign in first!
+  if (lightsOut && !gogglesOn) return say("It's too dark to see any doors.");
+  if (classroom === SECRET_DOOR && !classroom.room) {
+    say("🤫 You found the secret door, " + codeName + "! Your mission isn't ready yet...");
+    playSound("locked");
+    return;
+  }
   if (!isOpen(classroom)) {
     const needed = classroom.room && CLASSROOMS.find((c) => c.room === classroom.needs);
     say("🔒 " + classroom.name + " is locked. " +
@@ -236,10 +302,17 @@ document.addEventListener("keydown", (event) => {
   if (steps[event.key]) {
     event.preventDefault();
     look(...steps[event.key]);
-  } else if (event.key === "Enter" && !world.contains(document.activeElement)) {
+  } else if (event.key === "Enter" && !atrium.contains(document.activeElement)) {
+    if (lightsOut && !gogglesOn) {
+      if (!document.getElementById("goggles").hidden) switchGoggles();
+      return;
+    }
     // Enter tries the door we're facing
-    const facing = walls.find((w) => w.classroom && Math.cos((w.angle - target.turn) * Math.PI / 180) > 0.97);
-    if (facing) facing.element.click();
+    const hasDoor = (w) => w.classroom || (gogglesOn && w.element.contains(secretDoor));
+    const facing = walls.find((w) => hasDoor(w) && Math.cos((w.angle - target.turn) * Math.PI / 180) > 0.97);
+    if (facing) (facing.classroom ? facing.element : secretDoor).click();
+  } else if (event.key.toLowerCase() === "g" && !document.getElementById("goggles").hidden) {
+    switchGoggles();
   }
 });
 window.addEventListener("resize", draw);

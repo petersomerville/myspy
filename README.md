@@ -23,3 +23,4 @@ Plain HTML, CSS and JavaScript, with no build step. Open `index.html` in a brows
 ## Testing
 
 Add `?unlock` to the end of the web address to open every finished classroom.
+Add `?finale` to start with every certificate.

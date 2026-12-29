@@ -15,11 +15,12 @@ const CLASSROOMS = [
   { name: "Disguises", room: "disguises", needs: "combat" },
   { name: "Code Breaking", room: "codes", needs: "disguises" },
   { name: "Laser Dodging", room: "lasers", needs: "codes" },
-  { name: "Gadgets" },
-  { name: "Invisible Ink" },
   { name: "Getaway Driving", room: "driving", needs: "lasers" },
-  { name: "Sneaking" },
 ];
+
+// The hidden sixth door. You can only see it with night vision goggles,
+// after you earn every certificate. Give it a room when we build one!
+const SECRET_DOOR = { name: "Top Secret" };
 
 
 // ---------- 1. CODE NAMES ----------
