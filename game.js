@@ -116,7 +116,7 @@ function leaveClass() {
   $("timer-bar").getAnimations().forEach((a) => a.cancel());
   attack = null;
   stopFighting();
-  showTeacher(""); // puts the disguises board away
+  showTeacher(""); // stops the class and puts the board away
   $("lives").replaceChildren();
   showAtrium();
 }
@@ -124,7 +124,11 @@ function leaveClass() {
 // Each room name used in CLASSROOMS, and what happens when you walk in
 const ROOMS = {
   combat: enterCombat,
-  disguises: () => enterDisguises(), // see disguises.js
+  // These four are in their own files, and share schoolroom.js
+  disguises: () => enterRoom(DISGUISES_ROOM),
+  codes: () => enterRoom(CODES_ROOM),
+  lasers: () => enterRoom(LASERS_ROOM),
+  driving: () => enterRoom(DRIVING_ROOM),
 };
 
 $("leave").addEventListener("click", leaveClass);
@@ -347,7 +351,7 @@ document.addEventListener("visibilitychange", () => {
 // ---------- Check settings.js for mistakes before starting ----------
 
 function findMistake() {
-  if (typeof FAIL_LINE === "undefined") {
+  if (typeof DRIVING_LEVELS === "undefined") {
     return "The game can't read settings.js. Look for a missing comma, quote or bracket near your last change.";
   }
   if (!COLORS.length || !CREATURES.length) return "COLORS and CREATURES each need at least one word.";
@@ -371,13 +375,9 @@ function findMistake() {
       if (!BUTTON_NAMES[ANSWERS[name]]) return `ANSWERS: there is no button called "${ANSWERS[name]}".`;
     }
   }
-  for (const level of DISGUISE_LEVELS) {
-    const where = "Disguises, " + level.name + ": ";
-    if (!(level.suspects > 0) || !(level.seconds > 0)) return where + "suspects and seconds must be bigger than 0.";
-    if (!(level.people >= 2 && level.people <= 9)) return where + "people must be from 2 to 9.";
-    if (!(level.different >= 1 && level.different <= 4)) return where + "different must be from 1 to 4.";
-    const wrong = level.disguise.find((item) => !DISGUISES[item]);
-    if (wrong) return where + `there is no disguise called "${wrong}".`;
+  for (const r of [DISGUISES_ROOM, CODES_ROOM, LASERS_ROOM, DRIVING_ROOM]) {
+    const problem = r.check();
+    if (problem) return r.className + ": " + problem;
   }
   return null;
 }

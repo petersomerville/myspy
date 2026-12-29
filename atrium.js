@@ -7,6 +7,8 @@
 const atrium = document.getElementById("atrium");
 const world = document.getElementById("world");
 
+// For testing: add ?unlock to the end of the web address to open every finished room
+const OPEN_ALL = location.search.includes("unlock");
 const ROOM_SIZE = 320; // how far away the walls are
 const LOOK_UP_LIMIT = 80; // degrees
 const LOOK_DOWN_LIMIT = -75;
@@ -66,7 +68,7 @@ function buildAtrium() {
 
 // A door opens if its room is built and you've passed the class it needs
 function isOpen(classroom) {
-  return Boolean(classroom.room) && (!classroom.needs || earned.has(classroom.needs));
+  return Boolean(classroom.room) && (OPEN_ALL || !classroom.needs || earned.has(classroom.needs));
 }
 
 // Sets every door to open or locked. Returns the name of a door that just opened.
@@ -88,7 +90,7 @@ function showAtrium(place = "atrium") {
   if (!walls.length) buildAtrium();
   entering = false;
   document.getElementById("app").dataset.place = place;
-  document.getElementById("app").classList.remove("picking");
+  document.getElementById("app").classList.remove("board-open");
   document.getElementById("title").textContent = "Spy School";
   atrium.classList.remove("fade");
   view.zoom = target.zoom = 0;

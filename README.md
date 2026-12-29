@@ -15,6 +15,11 @@ Plain HTML, CSS and JavaScript, with no build step. Open `index.html` in a brows
 - `settings.js`: code names, rules, rounds and speeds. **Start here to change the game.**
 - `game.js`: the game engine
 - `atrium.js`: the round 3D room with the classroom doors
-- `disguises.js`: the Disguises class and how faces are drawn
+- `schoolroom.js`: what the classrooms share (teachers, levels, passing and failing)
+- `disguises.js`, `codes.js`, `lasers.js`, `driving.js`: one file for each class
 - `sounds.js`: the sound effects
 - `index.html` and `style.css`: the drawings, buttons and layout
+
+## Testing
+
+Add `?unlock` to the end of the web address to open every finished classroom.

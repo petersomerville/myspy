@@ -81,6 +81,16 @@ const SOUNDS = {
     note("triangle", 660, 660, 0.15, 0.3);
     note("triangle", 990, 990, 0.35, 0.3, 0.12);
   },
+  // A laser gets you: a buzzy zap
+  zap() {
+    note("sawtooth", 1400, 120, 0.3, 0.25);
+    note("square", 90, 70, 0.35, 0.12);
+  },
+  // Your car hits something: a big crunch
+  smash() {
+    crash(1500, 0.45, 0.6);
+    note("sine", 140, 40, 0.35, 0.4);
+  },
   // The roof comes off: whoosh, BOOM, fanfare!
   finish() {
     note("sine", 150, 900, 0.35, 0.3);

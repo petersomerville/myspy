@@ -141,7 +141,7 @@
       </div>
     </div>
 
-    <!-- The disguises classroom: the teacher, and the board where faces appear -->
+    <!-- The other classrooms: one of four teachers, and the board where you play -->
     <section id="studio">
       <svg id="teacher" viewBox="0 -30 360 350" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <defs>
@@ -155,7 +155,7 @@
         </defs>
         <rect class="floor" x="-500" y="246" width="1360" height="600"/>
         <path class="floor-lines" d="M170 246L20 330M200 246L150 330M230 246L280 330M260 246L410 330M130 246L-140 330M300 246L570 330"/>
-        <g id="teacher-house">
+        <g class="teacher-house" id="house-disguises">
           <ellipse class="shadow" cx="215" cy="280" rx="96" ry="9"/>
           <path class="limb" d="M172 232V268M258 232V268"/>
           <path class="shoe" d="M154 282q0-20 18-20q18 0 18 20zM240 282q0-20 18-20q18 0 18 20z"/>
@@ -173,12 +173,72 @@
             <use href="#chameleon" width="54" height="38" x="249" y="144" transform="translate(552) scale(-1 1)"/><use href="#chameleon" width="54" height="38" x="249" y="192"/><use href="#chameleon" width="54" height="38" x="188" y="46"/>
           </g>
         </g>
+        <g class="teacher-house" id="house-codes">
+          <ellipse class="shadow" cx="215" cy="280" rx="110" ry="9"/>
+          <path class="limb" d="M180 232V268M250 232V268"/>
+          <path class="shoe" d="M162 282q0-20 18-20q18 0 18 20zM232 282q0-20 18-20q18 0 18 20z"/>
+          <path class="limb" d="M112 176L92 204M318 176L338 204"/>
+          <circle class="glove" cx="91" cy="206" r="13"/><circle class="glove" cx="339" cy="206" r="13"/>
+          <rect class="wall" x="108" y="84" width="44" height="152"/><rect class="wall" x="278" y="84" width="44" height="152"/>
+          <path class="tiles" d="M100 86L130 34L160 86ZM270 86L300 34L330 86Z"/>
+          <rect class="wall" x="146" y="92" width="138" height="144"/>
+          <path class="tiles" d="M134 96L215 14L296 96Z"/>
+          <g class="painted"><text x="130" y="126">X</text><text x="130" y="166">7</text><text x="130" y="206">?</text><text x="300" y="126">Q</text><text x="300" y="166">4</text><text x="300" y="206">Z</text><text x="215" y="76">?</text></g>
+          <g class="face">
+            <rect x="166" y="108" width="36" height="30" rx="4"/><rect x="228" y="108" width="36" height="30" rx="4"/>
+            <circle cx="187" cy="124" r="7"/><circle cx="243" cy="124" r="7"/>
+          </g>
+          <g class="spectacles"><circle cx="184" cy="123" r="25"/><circle cx="246" cy="123" r="25"/><path d="M209 121q6-5 12 0"/></g>
+          <g class="door"><rect x="186" y="160" width="58" height="75"/></g>
+          <path d="M204 194v-8a11 11 0 0 1 22 0v8" fill="none" stroke="#adb5bd" stroke-width="6"/>
+          <rect x="197" y="193" width="36" height="28" rx="4" fill="#ffd60a" stroke="#3d2c2e" stroke-width="4"/><circle cx="215" cy="205" r="4"/><path d="M215 205v9" stroke="#000" stroke-width="4"/>
+        </g>
+        <g class="teacher-house" id="house-lasers">
+          <g class="beams"><path d="M192 66L-160 -10V90Z"/><path d="M238 66L590 -10V90Z"/></g>
+          <ellipse class="shadow" cx="215" cy="280" rx="70" ry="9"/>
+          <path class="limb" d="M192 232V268M238 232V268"/>
+          <path class="shoe" d="M174 282q0-20 18-20q18 0 18 20zM220 282q0-20 18-20q18 0 18 20z"/>
+          <path class="limb" d="M178 176L140 198M252 176L290 198"/>
+          <circle class="glove" cx="138" cy="200" r="13"/><circle class="glove" cx="292" cy="200" r="13"/>
+          <path class="wall" d="M165 236L181 84H249L265 236Z"/>
+          <path d="M174 152L170 186H260L256 152ZM167 218L165 236H265L263 218Z" fill="#e63946"/>
+          <path class="wall outline" d="M165 236L181 84H249L265 236Z"/>
+          <rect x="188" y="48" width="54" height="36" fill="#fff3b0" stroke="#3d2c2e" stroke-width="4"/><circle cx="215" cy="66" r="11" fill="#ff1744"/>
+          <path class="tiles" d="M176 50L215 12L254 50Z"/><rect x="174" y="82" width="82" height="9" rx="3" fill="#3d2c2e"/>
+          <g class="face">
+            <rect x="186" y="100" width="26" height="26" rx="4"/><rect x="218" y="100" width="26" height="26" rx="4"/>
+            <circle cx="200" cy="115" r="6"/><circle cx="230" cy="115" r="6"/>
+            <path d="M183 97L212 102M247 97L218 102"/>
+          </g>
+          <path d="M215 136q-14-9-28 5q14 8 28 1q14 7 28-1q-14-14-28-5z" fill="#6d4c41" stroke="#3d2c2e" stroke-width="2"/>
+          <g class="door"><path d="M196 235V206a19 19 0 0 1 38 0v29z"/></g>
+        </g>
+        <g class="teacher-house" id="house-driving">
+          <ellipse class="shadow" cx="215" cy="280" rx="118" ry="9"/>
+          <path class="limb" d="M114 180L92 206M318 186L330 216"/>
+          <circle class="glove" cx="91" cy="208" r="13"/>
+          <rect class="wall" x="110" y="96" width="210" height="144" rx="24"/>
+          <path d="M112 196H318V210H112Z" fill="#457b9d"/>
+          <g class="wheel"><circle cx="162" cy="250" r="29"/><circle cx="162" cy="250" r="12"/></g>
+          <g class="wheel"><circle cx="268" cy="250" r="29"/><circle cx="268" cy="250" r="12"/></g>
+          <path class="tiles" d="M138 98Q142 24 215 22Q288 24 292 98Z"/>
+          <path d="M176 32Q160 62 164 98M215 22V98M254 32Q270 62 266 98M143 66H287" fill="none" stroke="#5e3b1e" stroke-width="4"/>
+          <path class="tiles" d="M142 90Q104 92 96 112Q126 116 160 102ZM288 90Q326 92 334 112Q304 116 270 102Z"/>
+          <path d="M215 20l-16-12v18zM215 20l16-12v18z" fill="#c1121f" stroke="#3d2c2e" stroke-width="3"/>
+          <g class="face">
+            <rect x="140" y="122" width="44" height="36" rx="8"/><rect x="204" y="122" width="44" height="36" rx="8"/>
+            <circle cx="160" cy="141" r="8"/><circle cx="224" cy="141" r="8"/>
+          </g>
+          <g class="door"><rect x="266" y="130" width="38" height="106"/><circle cx="274" cy="186" r="4"/></g>
+          <path d="M336 192l-8 34" stroke="#5e3b1e" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="338" cy="172" r="22" fill="#bde0fe99" stroke="#ffd60a" stroke-width="7"/><circle class="glove" cx="331" cy="217" r="12"/>
+        </g>
         <use href="#spy-body"/>
       </svg>
       <div id="board" hidden>
         <div id="caption" role="status"></div>
-        <div id="study-timer"><div id="study-bar"></div></div>
-        <div id="faces"></div>
+        <div id="progress-track"><div id="progress"></div></div>
+        <div id="area"></div>
       </div>
     </section>
 
@@ -204,7 +264,11 @@
   <script src="sounds.js"></script>
   <script src="atrium.js"></script>
   <script src="game.js"></script>
+  <script src="schoolroom.js"></script>
   <script src="disguises.js"></script>
+  <script src="codes.js"></script>
+  <script src="lasers.js"></script>
+  <script src="driving.js"></script>
   <script>start();</script>
 </body>
 </html>

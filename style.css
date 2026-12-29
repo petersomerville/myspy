@@ -177,6 +177,52 @@ button.wall3d { cursor: pointer; }
 }
 #confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall 2.2s linear infinite; }
 
+/* ---------- Code Breaking ---------- */
+#area.codes { display: flex; flex-direction: column; gap: 10px; }
+.ink {
+  position: relative; flex: none; display: flex; align-items: center; justify-content: space-evenly;
+  height: 88px; font-size: 32px; color: #5c3310; background: #fff4d6; border-radius: 8px; overflow: hidden;
+}
+.ink canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.slots { display: flex; gap: 6px; justify-content: center; }
+.slots span { flex: 1; max-width: 54px; height: 50px; display: grid; place-items: center; font-size: 28px; background: #0c171d; border-bottom: 4px solid #ffd60a; border-radius: 6px 6px 0 0; }
+.slots .wrong { border-color: #ff4d5a; background: #5c1520; }
+.slots.right span { border-color: #2ecc71; background: #14532d; }
+.tools { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: center; }
+.hint { font-size: 16px; line-height: 1.25; }
+.key { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; font-size: 18px; }
+.key span { padding: 5px 0; background: #2d4654; border-radius: 6px; white-space: nowrap; }
+.key.numbers { grid-template-columns: repeat(6, 1fr); font-size: 16px; }
+.key.shift { grid-template-columns: repeat(13, 1fr); gap: 3px; font-size: 16px; }
+.letters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tools button { padding: 10px 0; font: inherit; font-size: 22px; color: #231942; background: #fff; border: 0; border-radius: 10px; touch-action: manipulation; }
+.tools button:active { transform: scale(.94); }
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.tools .undo { font-size: 17px; color: #fff; background: #4b3b78; }
+.tools .check { background: #ffd60a; }
+
+/* ---------- Laser Dodging ---------- */
+#area.lasers svg { display: block; width: 100%; height: 100%; }
+.tile { fill: #2b3a55; }
+.tile.odd { fill: #33456a; }
+.crate { fill: #a9714b; stroke: #5e3b1e; stroke-width: .6; }
+.crate-x { stroke: #5e3b1e; stroke-width: .8; }
+.exit { fill: #2ecc71; }
+.exit-arrow { fill: none; stroke: #fff; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.glow { fill: none; }
+.beam { fill: #ffffff14; }
+.laser.warning .glow { fill: #ff8fab22; }
+.laser.warning .beam { fill: #ff8fab99; }
+.laser.on .glow { fill: #ff174455; }
+.laser.on .beam { fill: #ff1744; stroke: #ffd0d8; stroke-width: .3; }
+#lab-spy { transition: transform .1s ease-out; }
+.lab-coat, .lab-hat, .lab-top { fill: var(--outfit); stroke: #0b0f1a; stroke-width: .5; }
+.lab-coat { fill: var(--sleeves); }
+#lab-spy.zapped { animation: zapped .12s infinite; }
+
+/* ---------- Getaway Driving ---------- */
+#area.driving canvas { display: block; width: 100%; height: 100%; border-radius: 10px; touch-action: none; cursor: grab; }
+
 /* ---------- Certificate scroll ---------- */
 #scroll {
   position: absolute; inset: 8px 14px; display: flex; flex-direction: column; justify-content: center;
@@ -208,25 +254,55 @@ button.wall3d { cursor: pointer; }
   background: #c1121f; border: 5px dotted #7d0a14; border-radius: 50%; transform: rotate(-12deg);
 }
 
-/* ---------- Disguises class ---------- */
-#app:not([data-place="disguises"]) #studio, [data-place="disguises"] :is(#stage, #timer), #app.picking #panel { display: none; }
+/* ---------- The shared classroom ---------- */
+#app:not([data-place="studio"]) #studio, [data-place="studio"] :is(#stage, #timer), #app.board-open #panel { display: none; }
 #studio { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(#2d6a6a, #a8d5ba); }
 #teacher { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-#teacher .tiles { fill: #5b3f8c; }
-#teacher .glove { fill: #40c057; }
-#teacher .door rect { fill: #8a4fb0; }
-#teacher-house { transition: opacity 1.2s; }
+#studio[data-teacher="codes"] { background: linear-gradient(#22304a, #7d8fb3); }
+#studio[data-teacher="lasers"] { background: linear-gradient(#0d1033, #55407a); }
+#studio[data-teacher="driving"] { background: linear-gradient(#5aa9e6, #ffe3b3); }
+/* Only show the teacher whose class this is */
+#studio:not([data-teacher="disguises"]) #house-disguises, #studio:not([data-teacher="codes"]) #house-codes,
+#studio:not([data-teacher="lasers"]) #house-lasers, #studio:not([data-teacher="driving"]) #house-driving { display: none; }
+
+#house-disguises .tiles { fill: #5b3f8c; }
+#house-disguises .glove { fill: #40c057; }
+#house-disguises .door rect { fill: #8a4fb0; }
+#house-disguises { transition: opacity 1.2s; }
+#house-codes .wall { fill: #b8c4d9; }
+#house-codes .tiles { fill: #3d4f7c; }
+#house-codes .glove { fill: #ffd60a; }
+#house-codes .door rect { fill: #6d4c41; }
+.painted { font: 700 26px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #3d4f7c; }
+#house-codes .painted text:last-child { fill: #ffd60a; }
+.spectacles { fill: #ffffff22; stroke: #b8860b; stroke-width: 6; }
+#house-lasers .wall { fill: #fff; }
+#house-lasers .wall.outline { fill: none; }
+#house-lasers .tiles { fill: #c1121f; }
+#house-lasers .door path { fill: #3a86ff; stroke: #3d2c2e; stroke-width: 4; }
+.beams path { fill: #ff174466; animation: glow 1.1s infinite alternate; }
+.beams path + path { animation-delay: -1.1s; }
+#house-driving .tiles { fill: #b08968; }
+#house-driving .glove { fill: #457b9d; }
+.wheel circle { fill: #222; }
+.wheel circle + circle { fill: #ced4da; }
 /* Like a real chameleon, its eyes look in different directions */
 .eye-left { animation: look-a 3s infinite alternate ease-in-out; }
 .eye-right { animation: look-b 2.3s infinite alternate ease-in-out; }
-#studio.blend #teacher-house { opacity: .13; }
+#studio.failed #house-disguises { opacity: .13; }
+#studio.failed .teacher-house:not(#house-disguises) { animation: shake .15s 8; }
+#studio.failed .beams { display: none; } /* lights out! */
+#studio.party .teacher-house:not(#house-disguises) { animation: hop .4s infinite alternate; }
 #studio.party .lizards { animation: rainbow 1.5s linear infinite; }
 
 #board { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #1b2f3a; }
 #caption { min-height: 50px; display: grid; place-items: center; text-align: center; font-size: 20px; line-height: 1.2; }
-#study-timer { height: 12px; background: #0c171d; border-radius: 6px; overflow: hidden; }
-#study-bar { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
-#faces { flex: 1; min-height: 0; display: grid; gap: 8px; grid-auto-rows: minmax(0, 1fr); }
+#progress-track { height: 12px; background: #0c171d; border-radius: 6px; overflow: hidden; }
+#progress { height: 100%; background: #ffd60a; transform: scaleX(0); transform-origin: left; }
+#area { flex: 1; min-height: 0; touch-action: none; }
+
+/* ---------- Disguises ---------- */
+#area.disguises { display: grid; gap: 8px; grid-auto-rows: minmax(0, 1fr); }
 .person { position: relative; min-height: 0; padding: 4px; font: inherit; background: #d8e2dc; border: 5px solid #90a4ae; border-radius: 12px; }
 .person svg { display: block; width: 100%; height: 100%; }
 .person kbd { position: absolute; left: 4px; top: 4px; margin: 0; min-width: 28px; font-size: 14px; }
@@ -279,6 +355,14 @@ kbd { display: none; }
 /* ---------- Small screens ---------- */
 @media (max-height: 600px) {
   #panel { min-height: 180px; padding: 10px; }
+  .ink { height: 64px; font-size: 26px; }
+  .slots span { height: 40px; font-size: 23px; }
+  #area.codes { gap: 6px; }
+  .tools { gap: 4px; }
+  .hint { font-size: 13px; }
+  .key, .key.numbers, .key.shift { font-size: 14px; }
+  .key span { padding: 2px 0; }
+  .tools button { padding: 6px 0; }
   .paper { padding: 10px 14px; font-size: 15px; line-height: 1.15; }
   .school { font-size: 18px; }
   #scroll-name { font-size: 25px; }
@@ -294,6 +378,8 @@ kbd { display: none; }
 @keyframes look-a { from { transform: translate(-8px, 4px); } to { transform: translate(8px, -5px); } }
 @keyframes look-b { from { transform: translate(7px, -5px); } to { transform: translate(-8px, 5px); } }
 @keyframes rainbow { to { filter: hue-rotate(360deg); } }
+@keyframes glow { from { opacity: .25; } to { opacity: 1; } }
+@keyframes zapped { 50% { opacity: .2; } }
 @keyframes hop { to { transform: translateY(-14px); } }
 @keyframes fall { to { transform: translateY(120vh) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { *, #stage * { animation: none !important; } }

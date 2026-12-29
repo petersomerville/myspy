@@ -140,69 +140,58 @@ function makeLineup(suspect, level) {
 
 // ---------- Playing ----------
 
-let level = 0;
 let suspectNumber = 0;
 let suspect = null;
 let lineup = [];
 let studying = false;
 let picking = false;
 
-function enterDisguises() {
-  $("app").dataset.place = "disguises";
-  pose("", "");
-  useScene("studio");
-  startDisguises();
-}
+const DISGUISES_ROOM = {
+  id: "disguises",
+  className: "Disguises",
+  teacher: DISGUISE_TEACHER,
+  seal: "🦎",
+  timed: true,
+  passLine: DISGUISE_PASS_LINE,
+  failLine: DISGUISE_FAIL_LINE,
+  levels: DISGUISE_LEVELS,
 
-function startDisguises() {
-  clearCelebration();
-  level = 0;
-  misses = 0;
-  showLives();
-  showLevelCard();
-}
-
-function showTeacher(mood) {
-  studying = picking = false;
-  $("app").classList.remove("picking");
-  $("board").hidden = true;
-  $("studio").className = mood;
-}
-
-function showLevelCard() {
-  const now = DISGUISE_LEVELS[level];
-  suspectNumber = 1;
-  showTeacher("");
-  $("title").textContent = now.name;
-  $("shout").textContent = level === 0 ? "I am " + DISGUISE_TEACHER + "!" : "";
-  const names = { hat: "hats", glasses: "glasses", facialHair: "facial hair" };
-  showCard([
-    ["Level " + (level + 1) + ": " + now.name, "big"],
-    ["Study the suspect, then find them in disguise."],
-    ["They can change: " + now.disguise.map((item) => names[item]).join(", ")],
-    ["They can't hide: eyes, nose, ears, marks"],
-  ], "I'm ready!", study);
-}
-
-function showBoard(caption) {
-  $("app").classList.add("picking");
-  $("shout").textContent = "";
-  $("board").hidden = false;
-  $("caption").textContent = caption;
-  $("faces").replaceChildren();
-}
+  describe(now) {
+    const names = { hat: "hats", glasses: "glasses", facialHair: "facial hair" };
+    return [
+      "Study the suspect, then find them in disguise.",
+      "They can change: " + now.disguise.map((item) => names[item]).join(", "),
+      "They can't hide: eyes, nose, ears, marks",
+    ];
+  },
+  play() {
+    suspectNumber = 1;
+    study();
+  },
+  stop() {
+    studying = picking = false;
+  },
+  check() {
+    for (const now of DISGUISE_LEVELS) {
+      if (!(now.suspects > 0) || !(now.seconds > 0)) return now.name + " needs suspects and seconds bigger than 0.";
+      if (!(now.people >= 2 && now.people <= 9)) return now.name + ": people must be from 2 to 9.";
+      if (!(now.different >= 1 && now.different <= 4)) return now.name + ": different must be from 1 to 4.";
+      const wrong = now.disguise.find((item) => !DISGUISES[item]);
+      if (wrong) return now.name + `: there is no disguise called "${wrong}".`;
+    }
+  },
+};
 
 function study() {
   const now = DISGUISE_LEVELS[level];
   suspect = makeSuspect(now);
   lineup = makeLineup(suspect, now);
-  showBoard(`Suspect ${suspectNumber} of ${now.suspects}: remember this face!`);
-  $("faces").style.gridTemplateColumns = "1fr";
+  const area = openBoard(`Suspect ${suspectNumber} of ${now.suspects}: remember this face!`);
   const poster = document.createElement("div");
   poster.className = "person";
   poster.innerHTML = drawFace(suspect);
-  $("faces").append(poster);
-  $("study-bar").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], now.seconds * 1000);
+  area.append(poster);
+  $("progress").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], now.seconds * 1000);
   studying = true;
   picking = false;
   clearTimeout(clock);
@@ -211,13 +200,13 @@ function study() {
 
 function hide() {
   studying = false;
-  showBoard("The suspect is putting on a disguise...");
+  openBoard("The suspect is putting on a disguise...");
   clock = setTimeout(showLineup, 1200);
 }
 
 function showLineup() {
-  showBoard("Who is it? Tap the suspect!");
-  $("faces").style.gridTemplateColumns = `repeat(${lineup.length > 6 ? 3 : 2}, minmax(0, 1fr))`;
+  const area = openBoard("Who is it? Tap the suspect!");
+  area.style.gridTemplateColumns = `repeat(${lineup.length > 6 ? 3 : 2}, minmax(0, 1fr))`;
   lineup.forEach((person, i) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -225,7 +214,7 @@ function showLineup() {
     button.setAttribute("aria-label", "Person " + (i + 1));
     button.innerHTML = drawFace(person) + `<kbd>${i + 1}</kbd>`;
     button.onclick = () => pick(i);
-    $("faces").append(button);
+    area.append(button);
   });
   picking = true;
 }
@@ -234,7 +223,7 @@ function pick(i) {
   if (!picking || !lineup[i]) return;
   picking = false;
   const correct = lineup[i].guilty;
-  [...$("faces").children].forEach((button, n) => {
+  [...$("area").children].forEach((button, n) => {
     if (lineup[n].guilty) button.classList.add("right");
     else button.classList.add(n === i ? "wrong" : "faded");
   });
@@ -242,9 +231,7 @@ function pick(i) {
     playSound("found");
     $("caption").textContent = "You found them!";
   } else {
-    playSound("miss");
-    misses = misses + 1;
-    showLives();
+    loseMartini("miss");
     // Give a tip: name one clue that didn't match
     const clue = Object.keys(FEATURES).find((f) => lineup[i][f] !== suspect[f]);
     $("caption").textContent = "Wrong person! Look closer at the " + clue + ".";
@@ -254,31 +241,13 @@ function pick(i) {
 
 function afterPick() {
   if (misses >= MISSES_ALLOWED) {
-    failDisguises();
+    failRoom();
   } else if (suspectNumber < DISGUISE_LEVELS[level].suspects) {
     suspectNumber = suspectNumber + 1;
     study();
-  } else if (level + 1 < DISGUISE_LEVELS.length) {
-    level = level + 1;
-    showLevelCard();
   } else {
-    passDisguises();
+    finishLevel();
   }
-}
-
-function passDisguises() {
-  showTeacher("party");
-  $("title").textContent = "Class passed";
-  $("shout").textContent = DISGUISE_PASS_LINE;
-  celebrate("disguises", "Disguises", DISGUISE_TEACHER, "🦎");
-  showCard([["You passed!", "big"]], "Train again", startDisguises, true);
-}
-
-function failDisguises() {
-  showTeacher("blend"); // the teacher vanishes into the background
-  $("title").textContent = "Class failed";
-  $("shout").textContent = DISGUISE_FAIL_LINE;
-  showCard([["Look closer, " + codeName + "!"]], "Try again", startDisguises, true);
 }
 
 // Laptop players can press the number on a face

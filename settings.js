@@ -13,11 +13,11 @@
 const CLASSROOMS = [
   { name: "Hand-to-Hand Combat", room: "combat" },
   { name: "Disguises", room: "disguises", needs: "combat" },
-  { name: "Code Breaking" },
-  { name: "Laser Dodging" },
+  { name: "Code Breaking", room: "codes", needs: "disguises" },
+  { name: "Laser Dodging", room: "lasers", needs: "codes" },
   { name: "Gadgets" },
   { name: "Invisible Ink" },
-  { name: "Getaway Driving" },
+  { name: "Getaway Driving", room: "driving", needs: "lasers" },
   { name: "Sneaking" },
 ];
 
@@ -136,4 +136,95 @@ const DISGUISE_LEVELS = [
   { name: "Easy", suspects: 3, people: 4, seconds: 5, different: 3, disguise: ["hat"] },
   { name: "Medium", suspects: 3, people: 6, seconds: 4, different: 2, disguise: ["hat", "glasses"] },
   { name: "Hard", suspects: 3, people: 9, seconds: 3, different: 1, disguise: ["hat", "glasses", "facialHair"] },
+];
+
+
+// ============================================================
+//  CODE BREAKING CLASS
+// ============================================================
+
+const CODE_TEACHER = "Enigma Manor";
+const CODE_PASS_LINE = "You cracked me wide open!";
+const CODE_FAIL_LINE = "My lips are locked!";
+
+// code    = "symbols" (pictures), "numbers" (1 to 26) or "shift" (moved letters)
+// howMany = how many secret words to crack
+// words   = 3 to 7 CAPITAL letters each. The game picks from these.
+
+const CODE_LEVELS = [
+  { name: "Easy", code: "symbols", howMany: 2, words: ["MASK", "DOOR", "CLUE", "HIDE", "SAFE", "TRAP"] },
+  { name: "Medium", code: "numbers", howMany: 2, words: ["AGENT", "LASER", "DECOY", "VAULT", "RADAR"] },
+  { name: "Hard", code: "shift", howMany: 2, words: ["SECRET", "ESCAPE", "GADGET", "SHADOW", "MISSION"] },
+];
+
+
+// ============================================================
+//  LASER DODGING CLASS
+// ============================================================
+
+const LASER_TEACHER = "Sir Beams-a-Lot";
+const LASER_PASS_LINE = "You're simply glowing!";
+const LASER_FAIL_LINE = "Lights out, recruit!";
+
+// Each laser follows a pattern, one step per beat: 1 is on, 0 is off.
+
+const LASER_PATTERNS = {
+  A: "1100",
+  B: "0011",
+  C: "0110",
+};
+
+// beat = how long each step lasts. 1000 is one second. Smaller is harder!
+// map  = the room, seen from above:
+//   S start    E exit    . floor    # crate    A B C lasers
+// Draw your own! The game checks that every room can be beaten.
+
+const LASER_LEVELS = [
+  { name: "Easy", beat: 1000, map: [
+    "..E..",
+    "AAAAA",
+    ".....",
+    "BBBBB",
+    ".#.#.",
+    "AAAAA",
+    "..S..",
+  ] },
+  { name: "Medium", beat: 850, map: [
+    "....E",
+    "AAAAA",
+    ".#.#.",
+    "BBCBB",
+    "#...#",
+    "CCCCC",
+    "S....",
+  ] },
+  { name: "Hard", beat: 650, map: [
+    "E.#..",
+    "AA#CC",
+    "#.B..",
+    "##BAA",
+    "..C..",
+    "CCCBB",
+    "..S..",
+  ] },
+];
+
+
+// ============================================================
+//  GETAWAY DRIVING CLASS
+// ============================================================
+
+const DRIVING_TEACHER = "Mobile Holmes";
+const DRIVING_PASS_LINE = "Elementary, my dear spy!";
+const DRIVING_FAIL_LINE = "Case closed. So is the road!";
+
+// seconds = how long the drive is
+// speed   = how fast you go
+// gap     = seconds between rows of traffic
+// cars    = the most cars side by side (1 to 3, on a road with 4 lanes)
+
+const DRIVING_LEVELS = [
+  { name: "Easy", seconds: 20, speed: 0.45, gap: 1.3, cars: 1 },
+  { name: "Medium", seconds: 25, speed: 0.6, gap: 1.0, cars: 2 },
+  { name: "Hard", seconds: 30, speed: 0.75, gap: 0.8, cars: 3 },
 ];
