@@ -94,14 +94,30 @@ button.wall3d { cursor: pointer; }
 /* Drawn big, then shrunk, so it stays sharp up close */
 .emblem { position: absolute; left: -260px; top: -102px; width: 520px; height: 204px; }
 /* ---------- The blackout and the night vision goggles ---------- */
-#darkness, #night-vision, #night-vision::before, #night-vision::after { position: absolute; inset: 0; pointer-events: none; }
+#darkness, #night-vision, #night-vision::after { position: absolute; inset: 0; pointer-events: none; }
 #darkness { background: #000; opacity: 0; }
 .dark #darkness { opacity: 1; animation: flicker 1.4s; }
 .dark.goggles-on #darkness { opacity: 0; animation: none; }
 #night-vision { display: none; }
 .goggles-on #night-vision { display: block; }
-/* First turn every color green, then darken all but two round lenses */
-#night-vision::before { content: ""; background: #2bff66; mix-blend-mode: color; }
+/* Paint the room in greens. (mix-blend-mode is shorter, but iPhones
+   showed a solid green screen when we used it on top of the 3D room.) */
+.goggles-on .wall3d {
+  background:
+    linear-gradient(#0000 0 94%, #04260d 94%),
+    linear-gradient(90deg, #0007, #0000 12% 88%, #0007),
+    linear-gradient(#0f8a34, #0a6426 45%, #063f17);
+}
+.goggles-on .lamp { background: #c9ffd8; box-shadow: 0 0 18px 6px #5dff9bbb; }
+.goggles-on .sign { color: #032b0e; background: #4dff80; border-color: #0a6426; }
+.goggles-on .open .door3d { border-color: #03200b; background: linear-gradient(#0000 47%, #03200b 47% 50%, #0000 50%), linear-gradient(90deg, #1fe05a, #14b845); }
+.goggles-on .passed .door3d::after, .goggles-on .picture { filter: grayscale(1); }
+.goggles-on .picture { background: #03200b; border-color: #1a9c42; }
+.goggles-on .handle { background: #c9ffd8; }
+.goggles-on .ceiling { background: radial-gradient(circle, #041f0b 70px, #0a4a1c 72px 78px, #052a0f 80px 130px, #0a4a1c 131px 144px, #04260d 145px); }
+.goggles-on .ground { background: repeating-radial-gradient(circle, #0000 0 52px, #03200b 53px 55px), repeating-conic-gradient(#0a5a22 0 15deg, #0d702b 15deg 30deg); }
+.goggles-on .emblem { opacity: .35; }
+/* Then add screen lines, and darken the edges like looking through lenses */
 #night-vision::after {
   content: "";
   background:
@@ -119,10 +135,10 @@ button.wall3d { cursor: pointer; }
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
   padding: 0; font: inherit; background: none; border: 0; cursor: pointer;
 }
-.secret .sign { background: #fff; border-color: #fff; }
+.secret .sign, .goggles-on .secret .sign { background: #fff; border-color: #fff; }
 .secret .door3d { background: repeating-linear-gradient(45deg, #fff 0 10px, #9a9a9a 10px 20px); border-color: #fff; box-shadow: 0 0 34px 10px #fffc; }
 .secret .door3d::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; color: #111; }
-.secret .handle { background: #111; }
+.secret .handle, .goggles-on .secret .handle { background: #111; }
 .saved .secret .door3d::after { content: "🎖️"; font-size: 50px; }
 
 #atrium-message {
@@ -274,11 +290,14 @@ button.wall3d { cursor: pointer; }
 
 /* Goggles on: turn every color green, and add lines like an old screen.
    Colors all look the same now, so clues have to be shapes or brightness. */
-.night :is(#studio, #stage)::before, .night :is(#studio, #stage)::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.night :is(#studio, #stage)::before { background: #2bff66; mix-blend-mode: color; }
+.night :is(#studio, #stage)::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* A filter recolors the picture itself, so it can never cover it up */
+.night :is(#teacher, #board, #stage > svg) { filter: grayscale(1) sepia(1) hue-rotate(75deg) saturate(3.5); }
 .night :is(#studio, #stage)::after {
-  background: repeating-linear-gradient(#0000 0 3px, #0002 3px 4px), radial-gradient(ellipse 90% 80%, #0000 70%, #021a08aa);
+  background: repeating-linear-gradient(#0000 0 3px, #0002 3px 4px), radial-gradient(ellipse 90% 80%, #2bff6626 70%, #021a08aa);
 }
+.night :is(#studio[data-teacher="mission"], #stage) { background: linear-gradient(#0b5a24, #1fa04a); }
+.night :is(.lab-coat, .lab-hat, .lab-top) { fill: #fff; stroke: #000; } /* so dark outfits show up */
 .night #board { background: #10242c; }
 .night .laser.warning .glow { fill: #ffffff14; }
 .night .laser.warning .beam { fill: #ffffff66; }
