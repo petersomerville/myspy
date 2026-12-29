@@ -14,6 +14,11 @@ const COLORS = [
   "Silver",
   "Midnight Blue",
   "Gold",
+  "Emerald",
+  "Hot Pink",
+  "Turquoise",
+  "Tangerine",
+  "Jet Black",
 ];
 
 const CREATURES = [
@@ -21,6 +26,12 @@ const CREATURES = [
   "Falcon",
   "Triceratops",
   "Tracker Jacker",
+  "Cobra",
+  "Panther",
+  "Wolf",
+  "Stegosaurus",
+  "Spinosaurus",
+  "T. Rex",
 ];
 
 // The spy's outfit matches the color word. The computer already knows
@@ -28,6 +39,9 @@ const CREATURES = [
 //   "Lava": "#ff4400",
 
 const PAINTS = {
+  "Emerald": "#0fa958",
+  "Tangerine": "#ff7a00",
+  "Jet Black": "#1c1c1c",
 };
 
 

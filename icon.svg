@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx=".5" cy=".4" r=".7">
+      <stop offset="0" stop-color="#8b6fd6"/><stop offset=".55" stop-color="#43307a"/><stop offset="1" stop-color="#1a1133"/>
+    </radialGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ff9f1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- glass -->
+  <path d="M256 330V424" stroke="#fff" stroke-width="18"/>
+  <path d="M166 440q90-34 180 0z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M122 185H390L256 340Z" fill="url(#drink)" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <!-- olive on a stick -->
+  <path d="M318 178L404 58" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="386" cy="84" r="33" fill="#7cb518" stroke="#1a1133" stroke-width="7"/>
+  <circle cx="376" cy="97" r="10" fill="#e63946"/>
+  <!-- mask -->
+  <path d="M256 168C206 128 118 122 54 142C54 214 100 268 164 264C208 262 228 226 256 226C284 226 304 262 348 264C412 268 458 214 458 142C394 122 306 128 256 168Z" fill="#120c22" stroke="#e63946" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M112 182Q168 164 216 210Q160 238 112 182ZM400 182Q344 164 296 210Q352 238 400 182Z" fill="#fff"/>
+</svg>
