@@ -65,7 +65,8 @@ function keyLabel(move) {
 // ---------- Cards ----------
 
 // lines is a list of [text, style]. onNext runs when the button is tapped.
-function showCard(lines, buttonText, onNext) {
+// canLeave adds a second button that goes back to the atrium.
+function showCard(lines, buttonText, onNext, canLeave) {
   $("buttons").hidden = true;
   card.hidden = false;
   card.replaceChildren();
@@ -79,15 +80,51 @@ function showCard(lines, buttonText, onNext) {
   button.textContent = buttonText;
   card.append(button);
   button.focus({ preventScroll: true }); // so laptop players can press Enter
+  if (canLeave) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "second";
+    back.textContent = "Back to the atrium";
+    back.onclick = leaveClass;
+    card.append(back);
+  }
   card.onsubmit = (event) => {
     event.preventDefault();
     onNext();
   };
 }
 
+// ---------- Going in and out of classrooms ----------
+
+function enterCombat() {
+  $("app").dataset.place = "class";
+  $("title").textContent = "Combat";
+  if (codeName) {
+    startClass(); // we've met before
+  } else {
+    showWelcome();
+  }
+}
+
+function leaveClass() {
+  clearTimeout(clock);
+  $("timer-bar").getAnimations().forEach((a) => a.cancel());
+  attack = null;
+  stopFighting();
+  $("lives").replaceChildren();
+  showAtrium();
+}
+
+// Each room name used in CLASSROOMS, and what happens when you walk in
+const ROOMS = {
+  combat: enterCombat,
+};
+
+$("leave").addEventListener("click", leaveClass);
+
 function showWelcome() {
   pose("", "");
-  $("shout").textContent = "Welcome to Spy School";
+  $("shout").textContent = "Welcome, recruit!";
   showCard([["What's your first name?"]], "Get my code name", () => {
     const name = input.value.trim() || "Recruit";
     const color = pickRandom(COLORS);
@@ -241,7 +278,7 @@ function pass() {
     bit.style.animationDelay = Math.random() * 2 + "s";
     $("confetti").append(bit);
   }
-  showCard([["You passed!", "big"]], "Train again", startClass);
+  showCard([["You passed!", "big"]], "Train again", startClass, true);
   clock = setTimeout(showScroll, 1800); // enjoy the flying roof first
 }
 
@@ -256,7 +293,7 @@ function fail() {
   pose("", "trash");
   $("title").textContent = "Class failed";
   $("shout").textContent = FAIL_LINE;
-  showCard([["Shake it off, " + codeName + "!"]], "Try again", startClass);
+  showCard([["Shake it off, " + codeName + "!"]], "Try again", startClass, true);
 }
 
 // ---------- Taps ----------
@@ -302,6 +339,11 @@ function findMistake() {
   for (const color of COLORS) {
     if (!CSS.supports("color", paintFor(color))) return `What does "${color}" look like? Add its paint to PAINTS.`;
   }
+  if (CLASSROOMS.length < 4 || CLASSROOMS.length > 10) return "CLASSROOMS needs 4 to 10 doors.";
+  for (const c of CLASSROOMS) {
+    if (!c.name) return "Every classroom needs a name.";
+    if (c.room && !ROOMS[c.room]) return `${c.name}: there is no room called "${c.room}" yet.`;
+  }
   if (!ROUNDS.length) return "ROUNDS needs at least one round.";
   for (const [i, r] of ROUNDS.entries()) {
     const where = "Round " + (i + 1) + ": ";
@@ -321,5 +363,5 @@ if (mistake) {
   $("shout").textContent = "Bug found!";
   showCard([[mistake]], "Check again", () => location.reload());
 } else {
-  showWelcome();
+  showAtrium();
 }

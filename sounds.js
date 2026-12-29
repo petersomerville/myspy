@@ -64,6 +64,18 @@ const SOUNDS = {
   miss() {
     note("sawtooth", 330, 90, 0.5, 0.25);
   },
+  // A locked door: two dull rattles
+  locked() {
+    for (const delay of [0, 0.13]) {
+      note("square", 150, 90, 0.08, 0.15, delay);
+      crash(1200, 0.07, 0.4, delay);
+    }
+  },
+  // An open door: a click and a creak
+  open() {
+    crash(4000, 0.04, 0.3);
+    note("sawtooth", 180, 420, 0.5, 0.08, 0.1);
+  },
   // The roof comes off: whoosh, BOOM, fanfare!
   finish() {
     note("sine", 150, 900, 0.35, 0.3);

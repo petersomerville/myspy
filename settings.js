@@ -4,6 +4,23 @@
 // ============================================================
 
 
+// ---------- 0. THE ATRIUM DOORS ----------
+// Every classroom gets a door. You can have 4 to 10 doors.
+// A door with a room opens. A door without one is locked,
+// because we haven't built that classroom yet!
+
+const CLASSROOMS = [
+  { name: "Hand-to-Hand Combat", room: "combat" },
+  { name: "Disguises" },
+  { name: "Code Breaking" },
+  { name: "Laser Dodging" },
+  { name: "Gadgets" },
+  { name: "Invisible Ink" },
+  { name: "Getaway Driving" },
+  { name: "Sneaking" },
+];
+
+
 // ---------- 1. CODE NAMES ----------
 // The game picks one color and one creature at random.
 // These are just examples. Swap in your own!

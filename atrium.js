@@ -1,0 +1,199 @@
+// MySpy: the Spy School atrium, a round room you can look around in.
+// The list of doors lives in settings.js.
+//
+// How it works: you stand in the middle of a ring of flat walls.
+// We never move you. We spin the whole room around you instead!
+
+const atrium = document.getElementById("atrium");
+const world = document.getElementById("world");
+
+const ROOM_SIZE = 320; // how far away the walls are
+const LOOK_UP_LIMIT = 80; // degrees
+const LOOK_DOWN_LIMIT = -75;
+// The ceiling, floor and floor emblem, and where each one goes in the room
+const FLAT_PIECES = [
+  [".ceiling", "translateY(-200px) rotateX(-90deg)"],
+  [".ground", "translateY(92px) rotateX(90deg)"],
+  [".emblem", "translateY(91px) rotateX(90deg) scale(0.2)"],
+];
+const PICTURES = ["🕵️", "🦉", "🗝️", "🐍", "🎩", "🧭", "🦊", "🛰️"];
+
+// Where we're looking now, and where we're turning to
+const view = { turn: 0, tilt: 0, zoom: 0 };
+const target = { turn: 0, tilt: 0, zoom: 0 };
+let walls = []; // each one is { element, angle, classroom, place }
+let gliding = false;
+let entering = false;
+
+// ---------- Building the room ----------
+
+function buildAtrium() {
+  // Doors and picture walls take turns around the circle
+  const count = CLASSROOMS.length * 2;
+  const width = 2 * ROOM_SIZE * Math.tan(Math.PI / count);
+
+  for (let i = 0; i < count; i++) {
+    const angle = (360 / count) * i;
+    const classroom = i % 2 === 0 ? CLASSROOMS[i / 2] : null;
+    const element = document.createElement(classroom ? "button" : "div");
+    element.className = "wall3d";
+    element.style.width = width + "px";
+    const place = `rotateY(${-angle}deg) translateZ(${-ROOM_SIZE}px) translateX(-50%)`;
+
+    if (classroom) {
+      element.type = "button";
+      element.classList.add(classroom.room ? "open" : "locked");
+      element.innerHTML =
+        '<span class="lamp"></span><span class="sign"></span><span class="door3d"><span class="handle"></span></span>';
+      element.querySelector(".sign").textContent = classroom.name.replaceAll("-", "\u2011"); // don't split at hyphens
+      element.setAttribute("aria-label", classroom.name + (classroom.room ? "" : ", locked"));
+      element.addEventListener("click", () => {
+        if (!dragged) tryDoor(classroom, element, angle);
+      });
+      element.addEventListener("focus", () => {
+        if (element.matches(":focus-visible")) turnTo(angle);
+      });
+    } else {
+      element.innerHTML = '<span class="picture"></span>';
+      element.firstChild.textContent = PICTURES[((i - 1) / 2) % PICTURES.length];
+    }
+    world.append(element);
+    walls.push({ element, angle, classroom, place });
+  }
+
+  // Start facing away from the open door, so there's something to find
+  const open = walls.find((w) => w.classroom && w.classroom.room);
+  view.turn = target.turn = open ? open.angle - 90 : 0;
+}
+
+function showAtrium() {
+  if (!walls.length) buildAtrium();
+  entering = false;
+  document.getElementById("app").dataset.place = "atrium";
+  document.getElementById("title").textContent = "Spy School";
+  atrium.classList.remove("fade");
+  view.zoom = target.zoom = 0;
+  say("Drag to look around. Find a door that opens!");
+  draw();
+}
+
+function say(text) {
+  document.getElementById("atrium-message").textContent = text;
+}
+
+// ---------- Looking around ----------
+
+function draw() {
+  const lens = atrium.clientWidth; // a bigger number zooms in
+  const camera = `perspective(${lens}px) translateZ(${lens + view.zoom}px) ` +
+    `rotateX(${view.tilt}deg) rotateY(${view.turn}deg) `;
+  for (const [name, place] of FLAT_PIECES) {
+    world.querySelector(name).style.transform = camera + place;
+  }
+
+  // Hide the walls behind us
+  const rad = Math.PI / 180;
+  for (const wall of walls) {
+    const across = Math.cos((wall.angle - view.turn) * rad);
+    const inFront = [-16, 0, 32].some((height) =>
+      Math.cos(height * rad) * Math.cos(view.tilt * rad) * across +
+      Math.sin(height * rad) * Math.sin(view.tilt * rad) > 0.05
+    );
+    wall.element.style.transform = camera + wall.place;
+    wall.element.style.visibility = inFront ? "visible" : "hidden";
+  }
+}
+
+// Glide smoothly from where we're looking to where we want to look
+function glide() {
+  let moving = false;
+  for (const part of ["turn", "tilt", "zoom"]) {
+    const gap = target[part] - view[part];
+    if (Math.abs(gap) > 0.05) {
+      view[part] += gap * 0.25;
+      moving = true;
+    } else {
+      view[part] = target[part];
+    }
+  }
+  draw();
+  gliding = moving;
+  if (moving) requestAnimationFrame(glide);
+}
+
+function look(right, up) {
+  target.turn += right;
+  target.tilt = Math.max(LOOK_DOWN_LIMIT, Math.min(LOOK_UP_LIMIT, target.tilt + up));
+  if (!gliding) {
+    gliding = true;
+    requestAnimationFrame(glide);
+  }
+}
+
+// Turn the short way around to face an angle
+function turnTo(angle) {
+  const gap = ((((angle - target.turn) % 360) + 540) % 360) - 180;
+  look(gap, -target.tilt);
+}
+
+// ---------- Doors ----------
+
+function tryDoor(classroom, element, angle) {
+  if (entering) return;
+  if (!classroom.room) {
+    say("🔒 " + classroom.name + " is locked. Try another door!");
+    playSound("locked");
+    element.querySelector(".door3d").animate(
+      [{ translate: "0" }, { translate: "-3px" }, { translate: "3px" }, { translate: "0" }],
+      { duration: 110, iterations: 3 }
+    );
+    return;
+  }
+  entering = true;
+  say("Entering " + classroom.name + "...");
+  playSound("open");
+  turnTo(angle);
+  target.zoom = 230; // walk toward the door
+  atrium.classList.add("fade");
+  setTimeout(() => ROOMS[classroom.room](), 800);
+}
+
+// ---------- Fingers, mouse and keys ----------
+
+let finger = null; // where the finger was last
+let dragged = false; // true if this touch was a drag, not a tap
+let travelled = 0;
+
+atrium.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary) return;
+  finger = { x: event.clientX, y: event.clientY };
+  dragged = false;
+  travelled = 0;
+});
+window.addEventListener("pointermove", (event) => {
+  if (!finger || !event.isPrimary || entering) return;
+  const x = event.clientX - finger.x;
+  const y = event.clientY - finger.y;
+  finger = { x: event.clientX, y: event.clientY };
+  travelled += Math.abs(x) + Math.abs(y);
+  if (travelled > 8) dragged = true;
+  if (dragged) look(-x * 0.22, y * 0.22);
+});
+for (const name of ["pointerup", "pointercancel"]) {
+  window.addEventListener(name, () => { finger = null; });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (document.getElementById("app").dataset.place !== "atrium" || entering) return;
+  const steps = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] };
+  dragged = false;
+  if (steps[event.key]) {
+    event.preventDefault();
+    look(...steps[event.key]);
+  } else if (event.key === "Enter" && !world.contains(document.activeElement)) {
+    // Enter tries the door we're facing
+    const facing = walls.find((w) => w.classroom && Math.cos((w.angle - target.turn) * Math.PI / 180) > 0.97);
+    if (facing) facing.element.click();
+  }
+});
+window.addEventListener("resize", draw);
