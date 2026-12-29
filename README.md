@@ -6,7 +6,7 @@ Designed and built by an uncle and nephew team.
 
 ## How to play
 
-House of Pain attacks, and you tap the move that beats it before time runs out. Three misses and you're out with the trash.
+House of Pain attacks, and you tap the move that beats it before time runs out. On a laptop, use the Q, W, A and S keys, and Enter to continue. Three misses and you're out with the trash.
 
 ## How it's made
 

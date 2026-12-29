@@ -55,6 +55,13 @@ function paintFor(color) {
   return PAINTS[color] || color.toLowerCase().replaceAll(" ", "");
 }
 
+// A little picture of a key. style.css hides it on phones.
+function keyLabel(move) {
+  const key = document.createElement("kbd");
+  key.textContent = KEYS[move].toUpperCase();
+  return key;
+}
+
 // ---------- Cards ----------
 
 // lines is a list of [text, style]. onNext runs when the button is tapped.
@@ -71,6 +78,7 @@ function showCard(lines, buttonText, onNext) {
   const button = document.createElement("button");
   button.textContent = buttonText;
   card.append(button);
+  button.focus({ preventScroll: true }); // so laptop players can press Enter
   card.onsubmit = (event) => {
     event.preventDefault();
     onNext();
@@ -92,6 +100,7 @@ function showWelcome() {
   input.autocomplete = "off";
   input.setAttribute("aria-label", "Your first name");
   card.lastChild.before(input);
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) input.focus();
 }
 
 function showCodeName(name) {
@@ -126,6 +135,7 @@ function showRoundCard() {
     lines.push([ATTACK_NAMES[name] + " → " + BUTTON_NAMES[ANSWERS[name]]]);
   }
   showCard(lines, "Fight!", startRound);
+  attacks.forEach((name, i) => card.children[i + 1].append(keyLabel(ANSWERS[name])));
 }
 
 function startRound() {
@@ -251,12 +261,24 @@ function fail() {
 
 // ---------- Taps ----------
 
-document.querySelectorAll("#buttons button").forEach((button) => {
+if (typeof KEYS !== "undefined") document.querySelectorAll("#buttons button").forEach((button) => {
   const tap = () => playerTaps(button.dataset.move);
+  button.append(keyLabel(button.dataset.move));
   button.addEventListener("pointerdown", tap); // faster than waiting for a click
   button.addEventListener("click", (event) => {
     if (event.detail === 0) tap(); // keyboard players
   });
+});
+
+// Laptop players can use the keys from settings.js
+document.addEventListener("keydown", (event) => {
+  if (!fighting || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  const move = Object.keys(KEYS).find((m) => KEYS[m].toLowerCase() === event.key.toLowerCase());
+  if (!move) return;
+  const button = document.querySelector(`[data-move="${move}"]`);
+  button.classList.add("pressed");
+  setTimeout(() => button.classList.remove("pressed"), 120);
+  playerTaps(move);
 });
 
 // If the player switches apps mid-fight, pause instead of counting misses

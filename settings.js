@@ -83,7 +83,16 @@ const MISSES_ALLOWED = 3; // on this many misses, you fail
 const CLASS_NAME = "Hand-to-Hand Combat";
 
 
-// ---------- 5. WHAT HOUSE OF PAIN SAYS ----------
+// ---------- 5. LAPTOP KEYS ----------
+// These four keys make a square, just like the buttons on the screen.
+
+const KEYS = {
+  blockPunch: "q",  punch: "w",
+  blockKick: "a",   kick: "s",
+};
+
+
+// ---------- 6. WHAT HOUSE OF PAIN SAYS ----------
 
 const PASS_LINE = "Raise the roof!";
 const FAIL_LINE = "Time to take out the trash.";
