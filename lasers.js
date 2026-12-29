@@ -16,6 +16,7 @@ const LASERS_ROOM = {
     return [
       "Swipe to move one square. Reach the green door!",
       "Pink lasers are about to turn on. Red lasers zap you!",
+      "Some rows have no safe spot. Keep moving!",
     ];
   },
   play: startLab,

@@ -181,32 +181,32 @@ const LASER_PATTERNS = {
 // Draw your own! The game checks that every room can be beaten.
 
 const LASER_LEVELS = [
-  { name: "Easy", beat: 1000, map: [
+  { name: "Easy", beat: 850, map: [
     "..E..",
-    "AAAAA",
-    ".....",
     "BBBBB",
-    ".#.#.",
-    "AAAAA",
-    "..S..",
-  ] },
-  { name: "Medium", beat: 850, map: [
-    "....E",
-    "AAAAA",
-    ".#.#.",
-    "BBCBB",
-    "#...#",
     "CCCCC",
-    "S....",
-  ] },
-  { name: "Hard", beat: 650, map: [
-    "E.#..",
-    "AA#CC",
-    "#.B..",
-    "##BAA",
-    "..C..",
-    "CCCBB",
+    ".#.#.",
+    "CCCCC",
+    "AAAAA",
     "..S..",
+  ] },
+  { name: "Medium", beat: 700, map: [
+    ".BCCE",
+    "AABBB",
+    "A#CCC",
+    "CC#AA",
+    "CCBB.",
+    "BBBAA",
+    "A.S..",
+  ] },
+  { name: "Hard", beat: 600, map: [
+    "EB.##",
+    "BBCCC",
+    "A#...",
+    "#BBA#",
+    "BCC#A",
+    "BAAAA",
+    "A#.AS",
   ] },
 ];
 
