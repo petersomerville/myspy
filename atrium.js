@@ -119,6 +119,15 @@ function switchGoggles() {
   say(gogglesOn ? "Night vision on. Look around. Is something different?" : "It's pitch black in here.");
 }
 
+// You finished the mission, so the lights are back and the secret is out
+function turnLightsOn() {
+  lightsOut = gogglesOn = false;
+  atrium.classList.remove("dark", "goggles-on");
+  atrium.classList.add("saved");
+  document.getElementById("goggles").hidden = true;
+  secretDoor.hidden = false;
+}
+
 function nameGoggles() {
   document.querySelector("#goggles span").textContent =
     gogglesOn ? "Goggles off" : "Put on goggles";
@@ -177,7 +186,12 @@ function showAtrium(place = "atrium") {
   say(justOpened
     ? "🔓 You unlocked " + justOpened + "! Go and find the door."
     : lightsOut ? "It's still dark. Keep looking around!" : "Drag to look around. Find a door that opens!");
-  if (place === "atrium" && !lightsOut && have.length === total) turnLightsOut();
+  if (earned.has("mission")) {
+    turnLightsOn();
+    say("The lights are back on! Welcome home, " + spyRank + " " + codeName + ".");
+  } else if (place === "atrium" && !lightsOut && have.length === total) {
+    turnLightsOut();
+  }
   draw();
 }
 
@@ -245,11 +259,6 @@ function turnTo(angle) {
 function tryDoor(classroom, element, angle) {
   if (entering || !codeName) return; // sign in first!
   if (lightsOut && !gogglesOn) return say("It's too dark to see any doors.");
-  if (classroom === SECRET_DOOR && !classroom.room) {
-    say("🤫 You found the secret door, " + codeName + "! Your mission isn't ready yet...");
-    playSound("locked");
-    return;
-  }
   if (!isOpen(classroom)) {
     const needed = classroom.room && CLASSROOMS.find((c) => c.room === classroom.needs);
     say("🔒 " + classroom.name + " is locked. " +
@@ -308,7 +317,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     // Enter tries the door we're facing
-    const hasDoor = (w) => w.classroom || (gogglesOn && w.element.contains(secretDoor));
+    const hasDoor = (w) => w.classroom || (!secretDoor.hidden && w.element.contains(secretDoor));
     const facing = walls.find((w) => hasDoor(w) && Math.cos((w.angle - target.turn) * Math.PI / 180) > 0.97);
     if (facing) (facing.classroom ? facing.element : secretDoor).click();
   } else if (event.key.toLowerCase() === "g" && !document.getElementById("goggles").hidden) {

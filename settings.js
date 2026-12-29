@@ -19,8 +19,8 @@ const CLASSROOMS = [
 ];
 
 // The hidden sixth door. You can only see it with night vision goggles,
-// after you earn every certificate. Give it a room when we build one!
-const SECRET_DOOR = { name: "Top Secret" };
+// after you earn every certificate. The mission is at the end of this file.
+const SECRET_DOOR = { name: "Top Secret", room: "mission" };
 
 
 // ---------- 1. CODE NAMES ----------
@@ -228,4 +228,51 @@ const DRIVING_LEVELS = [
   { name: "Easy", seconds: 20, speed: 0.45, gap: 1.3, cars: 1 },
   { name: "Medium", seconds: 25, speed: 0.6, gap: 1.0, cars: 2 },
   { name: "Hard", seconds: 30, speed: 0.75, gap: 0.8, cars: 3 },
+];
+
+
+// ============================================================
+//  THE SECRET MISSION
+// ============================================================
+
+const VILLAIN = "Mr. Doghouse";
+const VILLAIN_LOSES_LINE = "Doggone it! You got me!";
+const VILLAIN_WINS_LINE = "Finders keepers! Woof!";
+
+// Your rank depends on how many martinis you have left at the end:
+//                 1 left     2 left    3 left
+const SPY_RANKS = ["Gumshoe", "Sleuth", "Spymaster"];
+
+// Each part borrows a game from a class, so it uses the same settings.
+// story = what the player reads before that part starts
+// You get three martinis for the WHOLE mission!
+
+const MISSION = [
+  { name: "The Door", game: "codes",
+    story: ["Mr. Doghouse stole every dog treat from the pet store!", "Crack the code to open his front door."],
+    code: "shift", howMany: 1, words: ["BISCUIT", "KIBBLE", "TREATS", "PUPPY", "LEASH"] },
+
+  { name: "The Hallway", game: "lasers",
+    story: ["You're in! But his hallway is full of lasers.", "Dim lasers are about to turn on. Bright lasers zap you!"],
+    beat: 650, map: [
+      "EB.B.",
+      "#CC#C",
+      "BBBAA",
+      "AAAC.",
+      "CCCBC",
+      "CCC#A",
+      "..AAS",
+    ] },
+
+  { name: "The Lineup", game: "disguises", villain: true,
+    story: ["He's hiding with other doghouses, in disguise!", "He can't hide: ears, nose, roof, roof gadget"],
+    suspects: 2, people: 9, seconds: 4, different: 1, disguise: ["hat", "glasses", "facialHair"] },
+
+  { name: "The Showdown", game: "combat",
+    story: ["He's cornered, and he wants to fight!", "Block his punches and kicks. Hit his open doors!"],
+    moves: 8, seconds: 1.1, attacks: ["housePunch", "houseKick", "topDoor", "bottomDoor"] },
+
+  { name: "The Getaway", game: "driving",
+    story: ["You have the treats! Now get them out of here.", "Drive to the safe house, and don't crash!"],
+    seconds: 25, speed: 0.7, gap: 0.85, cars: 3 },
 ];

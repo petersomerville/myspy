@@ -88,7 +88,58 @@ function drawFace(person) {
   </svg>`;
 }
 
+// ---------- Doghouses ----------
+// On the secret mission, the lineup is full of doghouses instead.
+// Everything looks green in night vision, so these clues are shapes, not colors.
+
+const DOG_PARTS = {
+  ears: {
+    floppy: () => both(`<path d="M18 50Q-8 54 -6 88Q-2 108 10 100Q18 90 20 62Z" fill="#8a5a2b" ${INK}/>`),
+    pointy: () => both(`<path d="M8 58L-6 14L34 38Z" fill="#8a5a2b" ${INK}/>`),
+    round: () => both(`<circle cx="6" cy="50" r="16" fill="#8a5a2b" ${INK}/><circle cx="6" cy="50" r="7" fill="#0004"/>`),
+    sideways: () => both(`<path d="M20 60L-12 52L-2 78L20 80Z" fill="#8a5a2b" ${INK}/>`),
+  },
+  nose: {
+    round: () => '<circle cx="60" cy="83" r="9"/><circle cx="57" cy="80" r="2.5" fill="#fff"/>',
+    heart: () => '<path d="M60 95L46 82Q46 72 54 73Q59 74 60 78Q61 74 66 73Q74 72 74 82Z"/>',
+    long: () => '<rect x="54" y="68" width="12" height="28" rx="6"/>',
+    wide: () => '<ellipse cx="60" cy="85" rx="18" ry="6"/>',
+  },
+  roof: {
+    bone: () => '<g fill="#fff"><rect x="48" y="35" width="24" height="7"/><circle cx="47" cy="35" r="5"/><circle cx="47" cy="42" r="5"/><circle cx="73" cy="35" r="5"/><circle cx="73" cy="42" r="5"/></g>',
+    stripes: () => '<path d="M34 34V54M47 24V54M60 22V54M73 24V54M86 34V54" stroke="#fff" stroke-width="5"/>',
+    spots: () => '<g fill="#fff"><circle cx="60" cy="30" r="5"/><circle cx="42" cy="45" r="5"/><circle cx="60" cy="47" r="5"/><circle cx="78" cy="45" r="5"/></g>',
+    zigzag: () => '<path d="M20 50L32 38L44 50L56 38L68 50L80 38L92 50L100 44" fill="none" stroke="#fff" stroke-width="5"/>',
+  },
+  "roof gadget": {
+    chimney: () => `<rect x="86" y="8" width="14" height="34" fill="#c98f4e" ${INK}/><rect x="83" y="4" width="20" height="7" fill="#c98f4e" ${INK}/>`,
+    flag: () => `<path d="M92 46V-4" ${INK}/><path d="M92 -4L116 4L92 13Z" fill="#fff" ${INK}/>`,
+    dish: () => `<path d="M92 46V22" ${INK}/><path d="M80 6Q82 28 106 24Z" fill="#fff" ${INK}/><path d="M93 16L104 4" ${INK}/><circle cx="105" cy="3" r="3"/>`,
+    antenna: () => `<path d="M92 46V-6M80 -4H104M83 5H101M86 14H98" fill="none" stroke="#2b1b1d" stroke-width="4"/>`,
+  },
+};
+const MR_DOGHOUSE = { doghouse: true, ears: "floppy", nose: "round", roof: "bone", "roof gadget": "chimney" };
+
+function drawDoghouse(dog) {
+  const wear = (item) => (dog[item] ? DISGUISES[item][dog[item]].replaceAll("INK", INK) : "");
+  const part = (name) => DOG_PARTS[name][dog[name]]();
+  return `<svg viewBox="-14 -22 148 170" aria-hidden="true">
+    ${part("roof gadget")}
+    <rect x="18" y="50" width="84" height="92" fill="#d9a05b" ${INK}/>
+    <path d="M18 74H102M18 98H102M18 120H102" stroke="#a9713a" stroke-width="2"/>
+    <path d="M60 12L6 56H114Z" fill="#9d2b35" ${INK}/>
+    ${part("roof")}${part("ears")}
+    ${eyes("#3d2c2e")}
+    <path d="M46 108Q60 118 74 108" fill="none" ${INK}/>
+    ${wear("facialHair")}${wear("glasses")}${part("nose")}
+    <g transform="translate(24 -7) scale(.6)">${wear("hat")}</g>
+  </svg>`;
+}
+
 // ---------- Making people ----------
+
+const partsOf = (person) => (person.doghouse ? DOG_PARTS : FEATURES);
+const drawPerson = (person) => (person.doghouse ? drawDoghouse(person) : drawFace(person));
 
 // Picks something from the list, but never the one we want to avoid
 function pickOther(list, avoid) {
@@ -103,11 +154,12 @@ function shuffle(list) {
   return list;
 }
 
-const clues = (person) => Object.keys(FEATURES).map((f) => person[f]).join();
+const clues = (person) => Object.keys(partsOf(person)).map((f) => person[f]).join();
 
 function makeSuspect(level) {
   const person = { skin: pickRandom(SKINS), shirt: pickRandom(SHIRTS) };
-  for (const f in FEATURES) person[f] = pickRandom(Object.keys(FEATURES[f]));
+  if (level.villain) Object.assign(person, MR_DOGHOUSE);
+  else for (const f in FEATURES) person[f] = pickRandom(Object.keys(FEATURES[f]));
   for (const item of level.disguise) person[item] = pickRandom(Object.keys(DISGUISES[item]));
   return person;
 }
@@ -120,14 +172,15 @@ function putOnDisguise(person, level) {
 }
 
 function makeLineup(suspect, level) {
+  const parts = partsOf(suspect);
   const people = [{ ...putOnDisguise(suspect, level), guilty: true }];
   const used = new Set([clues(suspect)]);
   while (people.length < level.people) {
     const other = putOnDisguise(suspect, level);
     // Change some of the clues, so this is somebody else
     const howMany = Math.min(4, level.different + Math.floor(Math.random() * 2));
-    for (const f of shuffle(Object.keys(FEATURES)).slice(0, howMany)) {
-      other[f] = pickOther(Object.keys(FEATURES[f]), suspect[f]);
+    for (const f of shuffle(Object.keys(parts)).slice(0, howMany)) {
+      other[f] = pickOther(Object.keys(parts[f]), suspect[f]);
     }
     if (used.has(clues(other))) continue; // no two people alike
     used.add(clues(other));
@@ -140,6 +193,7 @@ function makeLineup(suspect, level) {
 
 // ---------- Playing ----------
 
+let hunt = null; // the rules of this level
 let suspectNumber = 0;
 let suspect = null;
 let lineup = [];
@@ -164,15 +218,16 @@ const DISGUISES_ROOM = {
       "They can't hide: eyes, nose, ears, marks",
     ];
   },
-  play() {
+  play(now) {
+    hunt = now;
     suspectNumber = 1;
     study();
   },
   stop() {
     studying = picking = false;
   },
-  check() {
-    for (const now of DISGUISE_LEVELS) {
+  check(levels = DISGUISE_LEVELS) {
+    for (const now of levels) {
       if (!(now.suspects > 0) || !(now.seconds > 0)) return now.name + " needs suspects and seconds bigger than 0.";
       if (!(now.people >= 2 && now.people <= 9)) return now.name + ": people must be from 2 to 9.";
       if (!(now.different >= 1 && now.different <= 4)) return now.name + ": different must be from 1 to 4.";
@@ -183,13 +238,14 @@ const DISGUISES_ROOM = {
 };
 
 function study() {
-  const now = DISGUISE_LEVELS[level];
+  const now = hunt;
   suspect = makeSuspect(now);
   lineup = makeLineup(suspect, now);
-  const area = openBoard(`Suspect ${suspectNumber} of ${now.suspects}: remember this face!`);
+  const area = openBoard(!now.villain ? `Suspect ${suspectNumber} of ${now.suspects}: remember this face!`
+    : suspectNumber === 1 ? `This is ${VILLAIN}. Remember him!` : "He ran off! Look at him again.");
   const poster = document.createElement("div");
   poster.className = "person";
-  poster.innerHTML = drawFace(suspect);
+  poster.innerHTML = drawPerson(suspect);
   area.append(poster);
   $("progress").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], now.seconds * 1000);
   studying = true;
@@ -205,14 +261,14 @@ function hide() {
 }
 
 function showLineup() {
-  const area = openBoard("Who is it? Tap the suspect!");
+  const area = openBoard(hunt.villain ? `Which one is ${VILLAIN}?` : "Who is it? Tap the suspect!");
   area.style.gridTemplateColumns = `repeat(${lineup.length > 6 ? 3 : 2}, minmax(0, 1fr))`;
   lineup.forEach((person, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "person";
     button.setAttribute("aria-label", "Person " + (i + 1));
-    button.innerHTML = drawFace(person) + `<kbd>${i + 1}</kbd>`;
+    button.innerHTML = drawPerson(person) + `<kbd>${i + 1}</kbd>`;
     button.onclick = () => pick(i);
     area.append(button);
   });
@@ -233,8 +289,8 @@ function pick(i) {
   } else {
     loseMartini("miss");
     // Give a tip: name one clue that didn't match
-    const clue = Object.keys(FEATURES).find((f) => lineup[i][f] !== suspect[f]);
-    $("caption").textContent = "Wrong person! Look closer at the " + clue + ".";
+    const clue = Object.keys(partsOf(suspect)).find((f) => lineup[i][f] !== suspect[f]);
+    $("caption").textContent = (hunt.villain ? "Wrong doghouse!" : "Wrong person!") + " Look closer at the " + clue + ".";
   }
   clock = setTimeout(afterPick, correct ? 1300 : 3000);
 }
@@ -242,7 +298,7 @@ function pick(i) {
 function afterPick() {
   if (misses >= MISSES_ALLOWED) {
     failRoom();
-  } else if (suspectNumber < DISGUISE_LEVELS[level].suspects) {
+  } else if (suspectNumber < hunt.suspects) {
     suspectNumber = suspectNumber + 1;
     study();
   } else {

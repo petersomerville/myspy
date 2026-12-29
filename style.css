@@ -114,7 +114,7 @@ button.wall3d { cursor: pointer; }
   font: inherit; color: #b6ffca; background: #06240f; border: 3px solid #2bff66; border-radius: 16px; animation: blink 1s infinite alternate;
 }
 .goggles-on #goggles { top: 12px; bottom: auto; padding: 8px 14px; font-size: 15px; animation: none; }
-.goggles-on .hides-secret .picture { display: none; }
+:is(.goggles-on, .saved) .hides-secret .picture { display: none; }
 .secret {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;
   padding: 0; font: inherit; background: none; border: 0; cursor: pointer;
@@ -123,6 +123,7 @@ button.wall3d { cursor: pointer; }
 .secret .door3d { background: repeating-linear-gradient(45deg, #fff 0 10px, #9a9a9a 10px 20px); border-color: #fff; box-shadow: 0 0 34px 10px #fffc; }
 .secret .door3d::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 76px; color: #111; }
 .secret .handle { background: #111; }
+.saved .secret .door3d::after { content: "🎖️"; font-size: 50px; }
 
 #atrium-message {
   position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 18px; padding: 12px;
@@ -258,6 +259,35 @@ button.wall3d { cursor: pointer; }
 /* ---------- Getaway Driving ---------- */
 #area.driving canvas { display: block; width: 100%; height: 100%; border-radius: 10px; touch-action: none; cursor: grab; }
 
+/* ---------- The secret mission ---------- */
+.villain-only { display: none; }
+[data-villain] .villain-only { display: inline; }
+:is([data-villain], #house-mission) .wall { fill: #d9a05b; }
+:is([data-villain], #house-mission) :is(.tiles, .chimney) { fill: #9d2b35; }
+:is([data-villain], #house-mission) .glove { fill: #f8f9fa; }
+[data-villain] .door rect { fill: #5e3b1e; }
+#studio[data-teacher="mission"] { background: linear-gradient(#26324a, #6d7f96); }
+.jail { display: none; fill: none; stroke: #adb5bd; stroke-width: 9; }
+#studio.party .jail { display: inline; }
+#studio.party .loot { display: none; } /* you took the treats back! */
+#studio.party #house-mission { animation: none; }
+
+/* Goggles on: turn every color green, and add lines like an old screen.
+   Colors all look the same now, so clues have to be shapes or brightness. */
+.night :is(#studio, #stage)::before, .night :is(#studio, #stage)::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.night :is(#studio, #stage)::before { background: #2bff66; mix-blend-mode: color; }
+.night :is(#studio, #stage)::after {
+  background: repeating-linear-gradient(#0000 0 3px, #0002 3px 4px), radial-gradient(ellipse 90% 80%, #0000 70%, #021a08aa);
+}
+.night #board { background: #10242c; }
+.night .laser.warning .glow { fill: #ffffff14; }
+.night .laser.warning .beam { fill: #ffffff66; }
+.night .laser.on .glow { fill: #ffffff70; }
+.night .laser.on .beam { fill: #fff; stroke: #fff; stroke-width: 1; }
+.night .slots .wrong { border-color: #fff; border-style: dashed; }
+.night .person.right { border-color: #fff; background: #fff; }
+.night .person.wrong { opacity: .5; border-style: dashed; }
+
 /* ---------- Certificate scroll ---------- */
 #scroll {
   position: absolute; inset: 8px 14px; display: flex; flex-direction: column; justify-content: center;
@@ -298,7 +328,7 @@ button.wall3d { cursor: pointer; }
 #studio[data-teacher="driving"] { background: linear-gradient(#5aa9e6, #ffe3b3); }
 /* Only show the teacher whose class this is */
 #studio:not([data-teacher="disguises"]) #house-disguises, #studio:not([data-teacher="codes"]) #house-codes,
-#studio:not([data-teacher="lasers"]) #house-lasers, #studio:not([data-teacher="driving"]) #house-driving { display: none; }
+#studio:not([data-teacher="lasers"]) #house-lasers, #studio:not([data-teacher="driving"]) #house-driving, #studio:not([data-teacher="mission"]) #house-mission { display: none; }
 
 #house-disguises .tiles { fill: #5b3f8c; }
 #house-disguises .glove { fill: #40c057; }
@@ -388,6 +418,10 @@ kbd { display: none; }
 }
 
 /* ---------- Small screens ---------- */
+@media (max-width: 360px) {
+  header { padding: 10px; font-size: 16px; white-space: nowrap; }
+  #lives { font-size: 18px; }
+}
 @media (max-height: 600px) {
   #panel { min-height: 180px; padding: 10px; }
   .ink { height: 64px; font-size: 26px; }

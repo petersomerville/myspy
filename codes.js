@@ -55,13 +55,13 @@ const CODES_ROOM = {
     ];
   },
   play(now) {
-    nextWord(shuffle([...now.words]).slice(0, now.howMany));
+    nextWord(now, shuffle([...now.words]).slice(0, now.howMany));
   },
   stop() {
     code = null;
   },
-  check() {
-    for (const now of CODE_LEVELS) {
+  check(levels = CODE_LEVELS) {
+    for (const now of levels) {
       if (!CODES[now.code]) return now.name + `: there is no code called "${now.code}".`;
       if (!(now.howMany >= 1 && now.howMany <= now.words.length)) return now.name + ": howMany can't be more than the number of words.";
       const wrong = now.words.find((word) => !/^[A-Z]{3,7}$/.test(word));
@@ -90,8 +90,7 @@ function makeBox(className, texts = []) {
   return box;
 }
 
-function nextWord(words) {
-  const now = CODE_LEVELS[level];
+function nextWord(now, words) {
   const [word, ...later] = words;
 
   // The letter buttons: the right letters, plus some extras to fool you
@@ -104,7 +103,7 @@ function nextWord(words) {
   const paper = makeBox("ink", message);
   const slots = makeBox("slots");
   const tools = makeBox("tools");
-  code = { word, later, guess: [], choices, slots, tools, revealed: false, busy: false };
+  code = { now, word, later, guess: [], choices, slots, tools, revealed: false, busy: false };
 
   tools.append(makeBox("hint", [hint]), makeBox("key " + now.code, key));
   const letters = makeBox("letters");
@@ -232,15 +231,15 @@ function checkWord() {
     code.slots.classList.add("right");
     playSound("found");
     $("caption").textContent = "You cracked it!";
-    const later = code.later;
-    clock = setTimeout(() => (later.length ? nextWord(later) : finishLevel()), 1400);
+    const { now, later } = code;
+    clock = setTimeout(() => (later.length ? nextWord(now, later) : finishLevel()), 1400);
   } else if (loseMartini("miss")) {
     code.busy = true;
     showGuess(wrong);
     $("caption").textContent = "The secret word was " + code.word + ".";
     clock = setTimeout(failRoom, 2200);
   } else {
-    $("caption").textContent = "Not quite! Fix the red spaces.";
+    $("caption").textContent = "Not quite! Fix the empty spaces.";
     for (const i of wrong) code.guess[i] = "";
     showGuess(wrong);
   }

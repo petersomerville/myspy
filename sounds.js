@@ -101,6 +101,11 @@ const SOUNDS = {
     crash(3000, 0.04, 0.3);
     note("sine", 500, 3200, 0.9, 0.12, 0.05);
   },
+  // Your walkie-talkie: static, then two beeps
+  radio() {
+    crash(6000, 0.35, 0.12, 2.4);
+    for (const delay of [2.8, 2.95]) note("square", 1150, 1150, 0.08, 0.08, delay);
+  },
   // The roof comes off: whoosh, BOOM, fanfare!
   finish() {
     note("sine", 150, 900, 0.35, 0.3);

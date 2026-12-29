@@ -7,6 +7,7 @@
 //   play(level)      starts a level
 //   stop()           stops anything that's still running
 //   check()          looks for mistakes in settings.js
+// The secret mission also has kind, step, night, board() and win(). See mission.js.
 // When a level is beaten, the room calls finishLevel().
 
 let room = null;
@@ -23,6 +24,7 @@ function enterRoom(newRoom) {
 
 function startRoom() {
   clearCelebration();
+  $("app").classList.toggle("night", Boolean(room.night));
   level = 0;
   misses = 0;
   showLives();
@@ -44,7 +46,7 @@ function showLevelCard() {
   $("title").textContent = now.name;
   $("shout").textContent = level === 0 ? "I am " + room.teacher + "!" : "";
   showCard(
-    [["Level " + (level + 1) + ": " + now.name, "big"], ...room.describe(now).map((line) => [line])],
+    [[(room.step || "Level") + " " + (level + 1) + ": " + now.name, "big"], ...room.describe(now).map((line) => [line])],
     "I'm ready!",
     () => room.play(room.levels[level])
   );
@@ -52,16 +54,17 @@ function showLevelCard() {
 
 // Opens an empty board to play on, and returns the space to draw in
 function openBoard(caption) {
+  const board = room.board ? room.board() : room;
   $("app").classList.add("board-open");
   $("shout").textContent = "";
   $("board").hidden = false;
   $("caption").textContent = caption;
   $("progress").style.transform = "";
-  $("progress-track").hidden = !room.timed;
+  $("progress-track").hidden = !board.timed;
   const area = $("area");
   area.replaceChildren();
   area.removeAttribute("style");
-  area.className = room.id;
+  area.className = board.id;
   return area;
 }
 
@@ -83,6 +86,7 @@ function finishLevel() {
 }
 
 function passRoom() {
+  if (room.win) return room.win();
   showTeacher("party");
   $("title").textContent = "Class passed";
   $("shout").textContent = room.passLine;
@@ -92,7 +96,7 @@ function passRoom() {
 
 function failRoom() {
   showTeacher("failed");
-  $("title").textContent = "Class failed";
+  $("title").textContent = (room.kind || "Class") + " failed";
   $("shout").textContent = room.failLine;
   showCard([["Shake it off, " + codeName + "!"]], "Try again", startRoom, "Back to the atrium", leaveClass);
 }

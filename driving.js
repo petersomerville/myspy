@@ -31,8 +31,8 @@ const DRIVING_ROOM = {
     if (drive) cancelAnimationFrame(drive.frame);
     drive = null;
   },
-  check() {
-    for (const now of DRIVING_LEVELS) {
+  check(levels = DRIVING_LEVELS) {
+    for (const now of levels) {
       if (!(now.seconds > 0) || !(now.speed > 0)) return now.name + " needs seconds and speed bigger than 0.";
       if (!(now.cars >= 1 && now.cars < LANES)) return now.name + ": cars must be from 1 to " + (LANES - 1) + ".";
       if (!(now.speed * now.gap >= 0.4)) return now.name + ": the cars are too close together. Make gap bigger.";
@@ -148,7 +148,7 @@ function addTraffic() {
   drive.openLane = Math.max(0, Math.min(LANES - 1, lane));
   const blocked = [0, 1, 2, 3].filter((l) => l !== drive.openLane);
   for (const l of shuffle(blocked).slice(0, drive.now.cars)) {
-    drive.traffic.push({ lane: l, y: -0.2, paint: pickRandom(TRAFFIC_COLORS) });
+    drive.traffic.push({ lane: l, y: -0.2, paint: room.night ? "#f1faee" : pickRandom(TRAFFIC_COLORS) });
   }
 }
 
@@ -289,6 +289,12 @@ function drawCar(pen, x, y, wide, long, paint, isYou) {
   box(-0.4, lights[0], 0.2, 0.07, lights[1]);
   box(0.2, lights[0], 0.2, 0.07, lights[1]);
   if (isYou) box(-0.08, -0.05, 0.16, 0.27, "#ffffffaa"); // racing stripe
+  // On the mission, the stolen treats ride on the roof
+  if (isYou && room === MISSION_ROOM) {
+    pen.font = wide * 0.75 + "px sans-serif";
+    pen.textAlign = "center";
+    pen.fillText("🦴", x, y + long * 0.16);
+  }
 }
 
 // ---------- Steering ----------

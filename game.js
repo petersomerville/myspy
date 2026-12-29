@@ -23,6 +23,7 @@ const BUTTON_NAMES = {
 let codeName = "";
 const earned = new Set(); // the rooms you have a certificate for
 let round = 0;
+let fight = null; // the rules of this fight, and what happens when it ends
 let movesLeft = 0;
 let misses = 0;
 let attack = null; // what the house is doing right now, or null
@@ -117,6 +118,7 @@ function leaveClass() {
   attack = null;
   stopFighting();
   showTeacher(""); // stops the class and puts the board away
+  $("app").classList.remove("night");
   $("lives").replaceChildren();
   showAtrium();
 }
@@ -129,6 +131,7 @@ const ROOMS = {
   codes: () => enterRoom(CODES_ROOM),
   lasers: () => enterRoom(LASERS_ROOM),
   driving: () => enterRoom(DRIVING_ROOM),
+  mission: () => enterRoom(MISSION_ROOM),
 };
 
 $("leave").addEventListener("click", leaveClass);
@@ -180,12 +183,14 @@ function showRoundCard() {
   for (const name of attacks) {
     lines.push([ATTACK_NAMES[name] + " → " + BUTTON_NAMES[ANSWERS[name]]]);
   }
-  showCard(lines, "Fight!", startRound);
+  showCard(lines, "Fight!", () => startFight(ROUNDS[round], nextRound, fail));
   attacks.forEach((name, i) => card.children[i + 1].append(keyLabel(ANSWERS[name])));
 }
 
-function startRound() {
-  movesLeft = ROUNDS[round].moves;
+// rules has moves, seconds and attacks. onWin and onLose run at the end.
+function startFight(rules, onWin, onLose) {
+  fight = { rules, onWin, onLose };
+  movesLeft = rules.moves;
   fighting = true;
   card.hidden = true;
   $("buttons").hidden = false;
@@ -202,8 +207,8 @@ function waitForAttack() {
 }
 
 function houseAttacks() {
-  const seconds = ROUNDS[round].seconds;
-  attack = pickRandom(ROUNDS[round].attacks);
+  const { seconds, attacks } = fight.rules;
+  attack = pickRandom(attacks);
   pose(attack, "");
   $("timer-bar").animate(
     [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
@@ -251,10 +256,16 @@ function finishMove(pause) {
 
 function whatNext() {
   if (misses >= MISSES_ALLOWED) {
-    fail();
+    fight.onLose();
   } else if (movesLeft > 0) {
     waitForAttack();
-  } else if (round + 1 < ROUNDS.length) {
+  } else {
+    fight.onWin();
+  }
+}
+
+function nextRound() {
+  if (round + 1 < ROUNDS.length) {
     stopFighting();
     round = round + 1;
     showRoundCard();
@@ -291,7 +302,8 @@ function showPassedCard(playAgain) {
 }
 
 // Fanfare and confetti, then the scroll unrolls. Every classroom can use this.
-function celebrate(room, className, teacher, seal) {
+// verb and job change the small words on the scroll.
+function celebrate(room, className, teacher, seal, verb = "has mastered", job = "Instructor") {
   earned.add(room);
   playSound("finish");
   for (let i = 0; i < 40; i++) {
@@ -305,6 +317,8 @@ function celebrate(room, className, teacher, seal) {
   $("scroll-class").textContent = className;
   $("scroll-teacher").textContent = teacher;
   $("scroll-seal").textContent = seal;
+  $("scroll-verb").textContent = verb;
+  $("scroll-job").textContent = job;
   clock = setTimeout(() => { $("scroll").hidden = false; }, 1800);
 }
 
@@ -357,8 +371,19 @@ document.addEventListener("visibilitychange", () => {
 
 // ---------- Check settings.js for mistakes before starting ----------
 
+// Looks for a mistake in one round of fighting
+function roundMistake(r) {
+  if (!(r.moves > 0) || !(r.seconds > 0)) return "moves and seconds must be numbers bigger than 0.";
+  if (!Array.isArray(r.attacks) || !r.attacks.length) return "it needs a list of attacks.";
+  for (const name of r.attacks) {
+    if (!ATTACK_NAMES[name]) return `nobody knows the attack "${name}".`;
+    if (!ANSWERS[name]) return `ANSWERS needs a line for ${name}.`;
+    if (!BUTTON_NAMES[ANSWERS[name]]) return `ANSWERS has no button called "${ANSWERS[name]}".`;
+  }
+}
+
 function findMistake() {
-  if (typeof DRIVING_LEVELS === "undefined") {
+  if (typeof MISSION === "undefined") {
     return "The game can't read settings.js. Look for a missing comma, quote or bracket near your last change.";
   }
   if (!COLORS.length || !CREATURES.length) return "COLORS and CREATURES each need at least one word.";
@@ -373,16 +398,10 @@ function findMistake() {
   }
   if (!ROUNDS.length) return "ROUNDS needs at least one round.";
   for (const [i, r] of ROUNDS.entries()) {
-    const where = "Round " + (i + 1) + ": ";
-    if (!(r.moves > 0) || !(r.seconds > 0)) return where + "moves and seconds must be numbers bigger than 0.";
-    if (!Array.isArray(r.attacks) || !r.attacks.length) return where + "it needs a list of attacks.";
-    for (const name of r.attacks) {
-      if (!ATTACK_NAMES[name]) return where + `House of Pain doesn't know the attack "${name}".`;
-      if (!ANSWERS[name]) return where + `ANSWERS needs a line for ${name}.`;
-      if (!BUTTON_NAMES[ANSWERS[name]]) return `ANSWERS: there is no button called "${ANSWERS[name]}".`;
-    }
+    const problem = roundMistake(r);
+    if (problem) return "Round " + (i + 1) + ": " + problem;
   }
-  for (const r of [DISGUISES_ROOM, CODES_ROOM, LASERS_ROOM, DRIVING_ROOM]) {
+  for (const r of [DISGUISES_ROOM, CODES_ROOM, LASERS_ROOM, DRIVING_ROOM, MISSION_ROOM]) {
     const problem = r.check();
     if (problem) return r.className + ": " + problem;
   }

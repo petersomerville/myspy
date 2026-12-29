@@ -24,12 +24,12 @@ const LASERS_ROOM = {
     if (lab) clearInterval(lab.timer);
     lab = null;
   },
-  check() {
+  check(levels = LASER_LEVELS) {
     for (const letter in LASER_PATTERNS) {
       const pattern = LASER_PATTERNS[letter];
       if (!/^[01]+$/.test(pattern) || 12 % pattern.length) return `pattern ${letter} must be 2, 3, 4 or 6 ones and zeros.`;
     }
-    for (const now of LASER_LEVELS) {
+    for (const now of levels) {
       const all = now.map.join("");
       if (!(now.beat >= 200)) return now.name + ": beat must be 200 or more.";
       if (now.map.some((row) => row.length !== now.map[0].length)) return now.name + ": every row of the map must be the same length.";
@@ -72,7 +72,7 @@ function canBeat(map) {
 
 function startLab(now) {
   const { map } = now;
-  const area = openBoard("Swipe to reach the green door!");
+  const area = openBoard("Swipe to reach the exit!");
   const wide = map[0].length * 10;
   const high = map.length * 10;
   let art = "";
