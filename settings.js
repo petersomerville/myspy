@@ -13,12 +13,14 @@ const COLORS = [
   "Crimson",
   "Silver",
   "Midnight Blue",
+  "Gold",
 ];
 
 const CREATURES = [
   "Raptor",
   "Falcon",
   "Triceratops",
+  "Tracker Jacker",
 ];
 
 
